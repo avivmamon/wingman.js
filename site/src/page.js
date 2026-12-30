@@ -27,7 +27,7 @@ for (const v of document.querySelectorAll('[data-start]')) {
   b.addEventListener('click', () => { v.controls = true; box.classList.add('on'); v.play(); v.focus(); b.remove(); v.scrollIntoView({ block: 'nearest' }) });
 }
 // what happens in the big film, in words of the page. The third is a minute of waiting, shown in two seconds
-const CUES = [[0, 'Press F2 and the game stands still'], [5.2, '“Give him big golden wings like these, and they flap”'], [7.4, 'Your agent at work, 30 times faster than it was'], [9.4, 'In the game, after a restart with F9']], hero = document.getElementById('hero');
+const CUES = [[0, 'Press F2 and the game stands still'], [5.2, '“Give him big golden wings like these, and they flap”'], [7.4, 'Your agent at work, 30 times faster than it was'], [9.4, 'In the game, after one restart']], hero = document.getElementById('hero');
 const words = () => {
   const t = hero.currentTime, cue = CUES.findLast(c => t >= c[0])[1], clock = t < 7.4 ? '' : `${Math.min(60, Math.round((t - 7.4) * 30))} s`;
   if (document.getElementById('cue').textContent !== cue) document.getElementById('cue').textContent = cue;

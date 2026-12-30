@@ -6,6 +6,7 @@ const COLOURS = ['#ff5a36', '#ffc81f', '#f7f3e8', '#62d2c3'];
 
 const canvas = document.querySelector('#game'), g = canvas.getContext('2d');
 const W = 640, H = 400;
+g.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
 const paddle = { x: W / 2, to: null };
 const balls = [], bricks = [], sparks = [];
 let score = 0;
@@ -49,7 +50,10 @@ function movePaddle() {
 }
 
 function drawBall(ball) {
+  ball.way = [...(ball.way ?? []), [ball.x, ball.y]].slice(-14);
   g.fillStyle = '#ffffff';
+  ball.way.forEach(([x, y], i) => { g.globalAlpha = i / 45; g.beginPath(); g.arc(x, y, BALL * (0.4 + i / 24), 0, 7); g.fill(); });
+  g.globalAlpha = 1;
   g.beginPath(); g.arc(ball.x, ball.y, BALL, 0, 7); g.fill();
 }
 
@@ -61,13 +65,29 @@ function drawSparks() {
   while (sparks[0]?.life <= 0) sparks.shift();
 }
 
-function draw() {
+function box(x, y, w, h, colour) {
+  g.fillStyle = colour; g.beginPath(); g.roundRect(x, y, w, h, 5); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 5, y + 2, w - 10, 3);
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.roundRect(x, y + h - 5, w, 5, [0, 0, 5, 5]); g.fill();
+}
+
+function drawSky() {
   g.fillStyle = SKY; g.fillRect(0, 0, W, H);
-  for (const b of bricks) { g.fillStyle = COLOURS[b.row]; g.fillRect(b.x, b.y, b.w, b.h); }
-  g.fillStyle = '#ffffff'; g.fillRect(paddle.x - PADDLE / 2, H - 24, PADDLE, 12);
+  g.fillStyle = 'rgba(255,200,31,.16)'; for (const r of [150, 110, 70]) { g.beginPath(); g.arc(455, 300, r, 0, 7); g.fill(); }
+  for (const [shade, high, wide, at] of [[0.16, 95, 90, 0], [0.24, 55, 64, 40]]) {
+    g.fillStyle = `rgba(0,0,0,${shade})`; g.beginPath(); g.moveTo(0, H);
+    for (let x = -at, i = 0; x < W + wide; x += wide, i++) g.lineTo(x, H - high * (i % 2 ? 0.45 : 1 + (i % 3) * 0.25));
+    g.lineTo(W, H); g.fill();
+  }
+}
+
+function draw() {
+  drawSky();
+  for (const b of bricks) box(b.x, b.y, b.w, b.h, COLOURS[b.row]);
+  box(paddle.x - PADDLE / 2, H - 24, PADDLE, 13, '#ffffff');
   balls.forEach(drawBall);
   drawSparks();
-  g.font = '700 18px Archivo, sans-serif'; g.fillText(`${score}`, 10, 24);
+  g.fillStyle = '#ffffff'; g.font = '800 18px Archivo, sans-serif'; g.fillText(`${score}`, 10, 24);
 }
 
 function tick() {

@@ -4,6 +4,7 @@ import { COLOURS, Sheet } from './draw.js'; // the same that draws in a real ses
 
 const URL_ = '/game.js', $ = id => document.getElementById(id);
 const source = await (await fetch(new URL('./game.js', import.meta.url))).text();
+$('source').addEventListener('toggle', () => { const n = $('code').querySelector('.new'); if (n) $('code').scrollTop = n.offsetTop - 60 }); // to what is new in it
 let now = source, fresh = new Map(), running, busy = false;
 const undo = [];
 
@@ -39,8 +40,8 @@ export async function put(next, name = 'Your change') {
   try {
     const p = plan([{ url: URL_, before: now, after: next }], new Map([[URL_, next]]), fresh);
     if (!p.ok) { const why = p.why.replace(`${URL_}: `, ''), message = /does not parse/.test(why) ? `That is not JavaScript: ${why.replace(/.*does not parse: /, '')}` : `This one only counts when the game starts again. In your own game that is F9; the game on this page has no restart.`; say(message, true); return { ok: false, message } }
-    const kept = running.state(), at = performance.now();
-    const going = window.__wingman.put(p.steps, 700), took = performance.now() - at;
+    const kept = running.state();
+    const going = window.__wingman.put(p.steps, 700);
     let broke = null;
     try { running.step() } catch (e) { broke = e }
     const r = await going;
@@ -49,7 +50,7 @@ export async function put(next, name = 'Your change') {
     if (broke) { busy = false; await back(); const message = `The game failed with it (${broke.message}), so it came out again.`; say(message, true); return { ok: false, message } }
     const own = r.later.filter(l => l.includes('has changed it since')).map(l => l.split(' ')[1]);
     if (own.length) { const message = `It is in the code, but the game has given ${own.join(', ')} another value since the start and keeps that one. It shows when the game starts again.`; say(message); $('back').disabled = false; mark(); return { ok: true, message } }
-    const message = `${name}: in after ${took < 1 ? 'less than 1' : Math.round(took)} ms. The score was ${kept.score} and went on.`;
+    const message = `${name}: it is in, and the score of ${kept.score} went on.`;
     say(message); $('back').disabled = false; mark(); running.step();
     return { ok: true, message, notCalledYet: r.later };
   } catch (e) { say(e.message, true); return { ok: false, message: e.message } } finally { busy = false; mark() }
@@ -80,6 +81,7 @@ function edit(open) {
   $('edit').textContent = open ? 'Put it into the game' : 'Edit the code yourself';
   $('back').textContent = open ? 'Leave it' : 'Take back';
   $('back').disabled = !open && !undo.length; mark();
+  if (open) $('source').open = true;
   if (open) { $('area').value = now; $('area').focus() } else $('edit').focus({ preventScroll: true });
 }
 $('edit').addEventListener('click', async () => {
@@ -106,26 +108,30 @@ $('back').disabled = true;
 document.documentElement.dataset.live = '1';
 
 // ---- drawing on the game ----
-let drawing = false, asked = null;
+let drawing = false, asked = null, after = 'words';
 const sheet = new Sheet($('sheet'), (x, y, done) => {
+  if (asked) written(true); // a click elsewhere keeps the words before
   const box = $('sheet').getBoundingClientRect(), i = $('mark');
+  after = document.activeElement === $('sheet') && sheet.cross ? 'sheet' : 'words';
   asked = done; i.hidden = false; i.value = '';
   i.style.left = `${Math.min(x - box.left, box.width - 150)}px`; i.style.top = `${y - box.top - 22}px`;
   setTimeout(() => i.focus());
 });
 const written = keep => { const done = asked, text = $('mark').value; asked = null; $('mark').hidden = true; if (keep) done?.(text) };
-$('mark').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); written(true); $('words').focus() } else if (e.key === 'Escape') { e.stopPropagation(); written(false); $('words').focus() } });
+$('mark').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); written(true); $(after).focus() } else if (e.key === 'Escape') { e.stopPropagation(); written(false); $(after).focus() } });
 $('mark').addEventListener('blur', () => asked && written(true));
 
 function open() {
   if (drawing) return;
   drawing = true;
   const still = document.createElement('canvas');
-  still.width = $('game').width; still.height = $('game').height;
-  still.getContext('2d').drawImage($('game'), 0, 0);
+  still.width = $('game').clientWidth < 600 ? 640 : 1280; still.height = still.width * 5 / 8; // on a phone words in a big picture would be tiny
+  still.getContext('2d').drawImage($('game'), 0, 0, still.width, still.height);
+  $('hint').hidden = true;
   for (const id of ['sheet', 'tools', 'line']) $(id).hidden = false;
   document.querySelector('.under').hidden = true;
-  sheet.show(still); $('words').value = '';
+  sheet.show(still); $('words').value = ''; $('words').placeholder = 'Circle a place: a boss here';
+  document.querySelector('.screen').scrollIntoView({ block: 'nearest' }); // with Send in view
   if (matchMedia('(pointer: fine)').matches) $('words').focus({ preventScroll: true }); // on a phone the keyboard would cover the game
 }
 function close() {
@@ -142,6 +148,7 @@ for (const b of tools) b.addEventListener('click', () => { sheet.tool = b.datase
 for (const b of colours) b.addEventListener('click', () => { sheet.colour = COLOURS[b.dataset.colour]; press(colours, b) });
 $('unmark').addEventListener('click', () => sheet.undo());
 $('pen').addEventListener('click', open);
+$('hint').addEventListener('click', open); $('hint').hidden = false;
 $('cancel').addEventListener('click', close);
 let told = null;
 /** What the player has drawn and written last, for an agent that reads this page. */
@@ -194,8 +201,9 @@ function movePaddle() {`],
 $('line').addEventListener('submit', e => {
   e.preventDefault();
   if (asked) written(true);
-  const words = $('words').value.trim(), marks = sheet.marks.map(m => ({ tool: m.tool, colour: Object.keys(COLOURS).find(c => COLOURS[c] === m.colour), ...m.text && { text: m.text }, from: m.points[0].map(Math.round), to: m.points.at(-1).map(Math.round) }));
-  if (!words && !marks.length) { $('words').placeholder = 'Draw something or write a wish first'; $('words').focus(); return }
+  const k = 640 / sheet.base.width, drawn = sheet.marks.map(m => ({ ...m, points: m.points.map(p => p.map(v => v * k)) })); // in the game's own measure
+  const words = $('words').value.trim(), marks = drawn.map(m => ({ tool: m.tool, colour: Object.keys(COLOURS).find(c => COLOURS[c] === m.colour), ...m.text && { text: m.text }, from: m.points[0].map(Math.round), to: m.points.at(-1).map(Math.round) }));
+  if (!words && !marks.length) { $('words').placeholder = 'Draw something or write a wish first'; say('Draw something or write a wish first.'); $('words').focus(); return }
   sheet.cross = null; sheet.paint();
   const state = running.state();
   told = { note: words, marks, state, picture: [640, 400] };
@@ -203,7 +211,7 @@ $('line').addEventListener('submit', e => {
   $('note-text').textContent = `note 1, task 1: ${words ? `"${words}"` : '(no words)'}\n[picture with ${marks.length} mark${marks.length === 1 ? '' : 's'}]\nstate: ${JSON.stringify(state)}`;
   $('note').hidden = false;
   close();
-  boss(sheet.marks);
+  boss(drawn);
   $('game').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); // the boss first
 });
 let near = false;
