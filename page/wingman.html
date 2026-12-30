@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="wingman-secret" content="{{SECRET}}">
+<meta name="wingman-game" content="{{GAME}}">
+<meta name="wingman-port" content="{{PORT}}">
+<meta name="wingman-path" content="{{PATH}}">
+<title>Wingman</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/wingman/page/wingman.css">
+<script type="module" src="/wingman/page/wingman.js"></script>
+</head>
+<body>
+<div id="games"></div>
+
+<div id="hud" hidden>
+  <p id="stats"></p>
+  <div id="crew"></div>
+  <p id="keys"></p>
+  <div id="asks"></div>
+  <div id="helpers"></div>
+</div>
+<div id="badge" hidden>
+  <button id="badge-open" type="button"></button>
+  <div id="load" hidden><i></i></div>
+</div>
+<div id="rec" hidden><b></b><span id="rec-time">0</span></div>
+<div id="go" hidden>Press any key to play on</div>
+<div id="notice" role="status" hidden><b>Agent</b><span id="notice-text"></span></div>
+<div id="toast" role="status" hidden></div>
+
+<aside id="panel" hidden>
+  <header><h1>Wingman</h1><span id="ears" class="chip"></span><button id="close" type="button" title="Close (F8)">X</button></header>
+  <label id="voice-call"><input type="checkbox" id="call"><span>Voice call</span><small>The agent sees the last 8 s</small></label>
+  <label id="self"><input type="checkbox" id="auto" checked><span>Updates by themselves</span><small>Off: with F9</small></label>
+  <label id="mics" hidden><span>Microphone</span><select id="mic"></select></label>
+  <div id="tidy"><span id="count"></span><button id="clear" type="button">Clear done</button></div>
+  <div id="board"></div>
+  <footer><span id="usage"></span><p><kbd>F1</kbd> text <kbd>F2</kbd> draw <kbd>F3</kbd> voice <kbd>F4</kbd> video <kbd>F9</kbd> update</p></footer>
+</aside>
+
+<div id="big" hidden><img alt="Your picture"></div>
+
+<section id="draw" hidden>
+  <canvas id="canvas" width="1" height="1"></canvas>
+  <div id="tools">
+    <button type="button" data-tool="pen">Pen</button>
+    <button type="button" data-tool="circle">Circle</button>
+    <button type="button" data-tool="arrow">Arrow</button>
+    <button type="button" data-tool="text">Text</button>
+    <span class="gap"></span>
+    <button type="button" class="dot" data-colour="yellow" title="Yellow"></button>
+    <button type="button" class="dot" data-colour="red" title="Red"></button>
+    <button type="button" class="dot" data-colour="white" title="White"></button>
+    <span class="gap"></span>
+    <button type="button" id="undo" title="Ctrl+Z">Undo</button>
+  </div>
+  <input id="mark" type="text" maxlength="200" autocomplete="off" hidden>
+</section>
+
+<form id="line" hidden autocomplete="off">
+  <input id="words" type="text" maxlength="2000" placeholder="What should change? Type, or F3 to talk">
+  <button id="talk" type="button" title="F3">Talk</button>
+  <button id="send" type="submit">Send</button>
+  <button id="cancel" type="button" title="Escape">X</button>
+</form>
+</body>
+</html>

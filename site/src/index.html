@@ -1,0 +1,73 @@
+<main>
+<section class="top band">
+  <div class="lead">
+    <h1>Change your game while you play it</h1>
+    <p>wingman.js sits between your browser game and your coding agent. You play and say what should be different. The agent edits the code, and the round goes on with the change in it.</p>
+    <div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" id="copy">Copy</button></div>
+    <p class="small">Run it in your game's folder, then tell your agent: start wingman. Free and open source. Works with Claude Code, Cursor, VS Code, Codex and Gemini CLI.</p>
+  </div>
+  <div class="cabinet" id="try">
+    <canvas id="game" width="640" height="400" role="img" aria-label="A small brick game that plays by itself until you move the mouse over it"></canvas>
+    <div id="wishes">
+      <button type="button" data-wish="big" disabled>The ball is much bigger</button>
+      <button type="button" data-wish="sparks" disabled>Bricks burst into sparks</button>
+      <button type="button" data-wish="balls" disabled>Every tenth brick gives a new ball</button>
+      <button type="button" data-wish="red" disabled>A red evening</button>
+    </div>
+    <p id="said" role="status">This game runs on the wingman.js engine. Pick a wish: its code changes and the score stays.</p>
+    <pre id="code" tabindex="0" aria-label="The code of the game as it runs"></pre>
+    <label class="hidden" for="area">The code of the game</label><textarea id="area" spellcheck="false" hidden></textarea>
+    <div class="row"><button type="button" id="edit" disabled>Edit the code yourself</button><button type="button" id="back" disabled>Take back</button><button type="button" id="pause">Pause</button></div>
+  </div>
+</section>
+
+<section class="film band" id="film">
+  <h2>A real session</h2>
+  <p>Kaplan Royal is a 3D battle royale. Each wish is typed in the game, answered by an agent and put into the same round.</p>
+  <video controls muted playsinline preload="none" poster="media/kaplan.jpg" width="1280" height="720"><source src="media/kaplan.mp4" type="video/mp4"></video>
+  <p class="small">{{FILMNOTE}}</p>
+</section>
+
+<section class="games band" id="games">
+  <h2>Tried on games other people wrote</h2>
+  <p>No plugin, no config and no change to the game's code. An agent that had never seen the game answered each wish. The seconds run from sending the wish to the change being in the game.</p>
+  <div class="grid">{{GAMES}}</div>
+</section>
+
+<section class="how band" id="how">
+  <h2>What happens when you press F1</h2>
+  <ol>
+    <li><b>You say it in the game.</b> Type it, draw on the picture, speak, or record a few seconds. The game waits while you do.</li>
+    <li><b>Your agent gets all of it.</b> Your words, the picture, what the game was doing, the last keys and errors.</li>
+    <li><b>It edits your files.</b> Your own source, with your own agent. No account, no key, no server of ours.</li>
+    <li><b>The change goes into the running game.</b> Functions, classes, constants and styles are swapped where they live. Score, position and enemies stay.</li>
+    <li><b>If the game breaks, it comes out again</b> by itself, and the agent hears why.</li>
+  </ol>
+</section>
+
+<section class="agents band" id="agents">
+  <div><h2>Made for agents too</h2>
+  <p>Six MCP tools, and three calls for a usual wish: the note comes with its pictures, and an update answers with what came of it.</p>
+  <p>This page speaks to agents as well. In a browser with WebMCP your agent can change the game above by itself. There is an <a href="llms.txt">llms.txt</a>, and every page has a Markdown twin.</p>
+  <p><a class="more" href="docs/">Read the documentation</a></p></div>
+  <pre class="talk"><code><b>wingman_wait</b>
+  note 3, task 3: "enemies die with a big red flash"
+  [picture] [state] [last keys]
+
+  … edits src/enemy.ts …
+
+<b>wingman_update</b> { "tasks": [3] }
+  update taken: tasks 3, hot</code></pre>
+</section>
+
+<section class="honest band" id="limits">
+  <h2>Where it stops</h2>
+  <ul>
+    <li>Browser games in JavaScript or TypeScript. No Unity, no Unreal, no WebAssembly.</li>
+    <li>Something that is built once, such as a map or a model, keeps its old look until it is built again. Then you press F9 and the game starts anew.</li>
+    <li>For development on your own computer only. It listens on 127.0.0.1 and puts new code into the page by design, so never put it on a server.</li>
+    <li>Voice needs a speech model on your computer. Without it the agent gets the recording only.</li>
+    <li>Version 0.1. Tested on Windows with Chrome so far.</li>
+  </ul>
+</section>
+</main>

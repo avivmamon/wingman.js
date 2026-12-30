@@ -1,0 +1,53 @@
+{
+  "name": "wingman.js",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Change your browser game while you play it: say what should be different, your coding agent edits the code, and the running game takes the change.",
+  "license": "Apache-2.0",
+  "keywords": [
+    "game",
+    "gamedev",
+    "three.js",
+    "phaser",
+    "canvas",
+    "hot-reload",
+    "live-editing",
+    "coding-agent",
+    "mcp",
+    "mcp-server",
+    "claude-code",
+    "cursor",
+    "codex"
+  ],
+  "bin": {
+    "wingman": "src/cli.js"
+  },
+  "files": [
+    "src",
+    "page",
+    "skills",
+    ".claude-plugin",
+    "NOTICE"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "site": "node site/build.mjs http://localhost:9250 && node site/check.mjs && node site/serve.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "acorn": "^8.15.0"
+  },
+  "bundleDependencies": [
+    "acorn"
+  ],
+  "mcpName": "io.github.avivmamon/wingman.js",
+  "homepage": "https://avivmamon.github.io/wingman.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/avivmamon/wingman.js.git"
+  },
+  "bugs": "https://github.com/avivmamon/wingman.js/issues"
+}

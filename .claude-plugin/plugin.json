@@ -1,0 +1,28 @@
+{
+  "name": "wingman",
+  "version": "0.1.0",
+  "description": "Play your browser game, point at what is wrong, and Claude changes it while it runs.",
+  "author": {
+    "name": "The wingman.js authors"
+  },
+  "license": "Apache-2.0",
+  "mcpServers": {
+    "wingman": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/src/cli.js",
+        "mcp"
+      ]
+    }
+  },
+  "experimental": {
+    "monitors": [
+      {
+        "name": "wingman-notes",
+        "command": "node \"${CLAUDE_PLUGIN_ROOT}/src/cli.js\" listen",
+        "description": "Notes from the player of the game",
+        "when": "on-skill-invoke:wingman"
+      }
+    ]
+  }
+}

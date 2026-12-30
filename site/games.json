@@ -1,0 +1,70 @@
+[
+  {
+    "id": "2048",
+    "name": "2048",
+    "url": "https://github.com/gabrielecirulli/2048",
+    "stars": "13.5k",
+    "licence": "MIT",
+    "what": "Plain JavaScript from 2014: old-style scripts, no build.",
+    "wishes": [
+      [
+        "When tiles merge, throw confetti in the colour of the tile",
+        14
+      ],
+      [
+        "Make it a dark neon theme, tiles glow",
+        32
+      ]
+    ]
+  },
+  {
+    "id": "fps",
+    "name": "three.js shooter example",
+    "url": "https://github.com/mrdoob/three.js/blob/dev/examples/games_fps.html",
+    "stars": "123k",
+    "licence": "MIT",
+    "what": "An example of three.js itself: one HTML file with all of the code in it.",
+    "wishes": [
+      [
+        "The balls glow like lava and bounce much higher",
+        8
+      ],
+      [
+        "Make it night, with purple light and fog",
+        8
+      ]
+    ]
+  },
+  {
+    "id": "survival",
+    "name": "Server Survival",
+    "url": "https://github.com/pshenok/server-survival",
+    "stars": "6.5k",
+    "licence": "MIT",
+    "what": "A tower defense about cloud servers in three.js, 34,000 lines.",
+    "wishes": [
+      [
+        "Requests fly like comets, with a bright glowing tail",
+        19
+      ],
+      [
+        "The buildings bounce when a request reaches them",
+        14
+      ]
+    ]
+  },
+  {
+    "id": "racing",
+    "name": "racing-game",
+    "url": "https://github.com/pmndrs/racing-game",
+    "stars": "2.2k",
+    "licence": "MIT",
+    "what": "React Three Fiber with physics, TypeScript and Vite.",
+    "wishes": [
+      [
+        "The speed is huge, neon green and glowing",
+        10
+      ]
+    ]
+  }
+]

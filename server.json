@@ -1,0 +1,12 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.avivmamon/wingman.js",
+  "title": "wingman.js",
+  "description": "Change a browser game while somebody plays it: notes from the game, live updates into it.",
+  "version": "0.1.0",
+  "repository": { "url": "https://github.com/avivmamon/wingman.js", "source": "github" },
+  "websiteUrl": "https://avivmamon.github.io/wingman.js",
+  "packages": [
+    { "registryType": "npm", "identifier": "wingman.js", "version": "0.1.0", "transport": { "type": "stdio" }, "packageArguments": [{ "type": "positional", "value": "mcp" }] }
+  ]
+}

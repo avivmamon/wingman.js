@@ -1,0 +1,13 @@
+name: A game that does not work yet
+description: The most useful thing you can bring
+body:
+  - type: input
+    attributes: { label: Game or engine, description: A link to its source helps most }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: The change, description: The old and the new version of the code, as small as you can }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What Wingman answered, description: The line that came after the update, and what the browser's console says }
+  - type: input
+    attributes: { label: Versions, placeholder: wingman.js 0.1.0, Node 22, Chrome 149, Windows 11 }

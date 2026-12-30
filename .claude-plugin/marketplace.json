@@ -1,0 +1,14 @@
+{
+  "name": "wingman-js",
+  "description": "wingman.js: change a browser game while you play it.",
+  "owner": {
+    "name": "The wingman.js authors"
+  },
+  "plugins": [
+    {
+      "name": "wingman",
+      "source": "./",
+      "description": "Play your browser game, point at what is wrong, and Claude changes it while it runs."
+    }
+  ]
+}
