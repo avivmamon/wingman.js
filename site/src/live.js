@@ -16,6 +16,7 @@ export const WISHES = [
   { id: 'crash', text: 'A change that crashes', edits: [['  movePaddle();\n', '  movePaddle();\n  player.jump(); // there is no player\n']] },
 ];
 
+const tick = () => new Promise(r => setTimeout(r, 40)); // one change after the other
 const lines = t => t.split('\n');
 function show(before, after) {
   const old = new Set(lines(before)), pre = $('code');
@@ -37,7 +38,7 @@ export async function put(next, name = 'Your change') {
   busy = true;
   try {
     const p = plan([{ url: URL_, before: now, after: next }], new Map([[URL_, next]]), fresh);
-    if (!p.ok) { const why = p.why.replace(`${URL_}: `, ''), message = /does not parse/.test(why) ? `That is not JavaScript: ${why.replace(/.*does not parse: /, '')}` : `This one needs the game to start again: ${why}`; say(message, true); return { ok: false, message } }
+    if (!p.ok) { const why = p.why.replace(`${URL_}: `, ''), message = /does not parse/.test(why) ? `That is not JavaScript: ${why.replace(/.*does not parse: /, '')}` : `This one only counts when the game starts again. In your own game that is F9; the game on this page has no restart.`; say(message, true); return { ok: false, message } }
     const kept = running.state(), at = performance.now();
     const going = window.__wingman.put(p.steps, 700), took = performance.now() - at;
     let broke = null;
@@ -51,7 +52,7 @@ export async function put(next, name = 'Your change') {
     const message = `${name}: in after ${took < 1 ? 'less than 1' : Math.round(took)} ms. The score was ${kept.score} and went on.`;
     say(message); $('back').disabled = false; mark(); running.step();
     return { ok: true, message, notCalledYet: r.later };
-  } catch (e) { say(e.message, true); return { ok: false, message: e.message } } finally { busy = false }
+  } catch (e) { say(e.message, true); return { ok: false, message: e.message } } finally { busy = false; mark() }
 }
 export async function back() {
   if (!undo.length) return { ok: false, message: 'There is nothing to take back.' };
@@ -70,8 +71,8 @@ const has = w => w.edits.every(([, b]) => now.includes(b));
 let editing = false;
 function mark() { for (const b of document.querySelectorAll('[data-wish]')) { const w = WISHES.find(w => w.id === b.dataset.wish); b.disabled = editing || has(w) || !w.edits.every(([a]) => now.includes(a)) } }
 
-for (const b of document.querySelectorAll('[data-wish]')) b.addEventListener('click', async () => { const w = WISHES.find(w => w.id === b.dataset.wish); await put(w.edits.reduce((t, [a, c]) => t.replace(a, () => c), now), w.text); if (b.disabled) $('back').focus({ preventScroll: true }) });
-$('back').addEventListener('click', async () => { if (editing) return edit(false); await back(); if ($('back').disabled) $('edit').focus({ preventScroll: true }) });
+for (const b of document.querySelectorAll('[data-wish]')) b.addEventListener('click', async () => { const w = WISHES.find(w => w.id === b.dataset.wish); b.disabled = true; if (busy) say(`Next: ${w.text}`); while (busy) await tick(); if (has(w)) return; await put(w.edits.reduce((t, [a, c]) => t.replace(a, () => c), now), w.text); if (b.disabled) $('back').focus({ preventScroll: true }) });
+$('back').addEventListener('click', async () => { if (editing) return edit(false); while (busy) await tick(); await back(); if ($('back').disabled) $('edit').focus({ preventScroll: true }) });
 /** Opens or closes the editor. The other changes wait as long as it is open. */
 function edit(open) {
   editing = open;
@@ -83,6 +84,7 @@ function edit(open) {
 }
 $('edit').addEventListener('click', async () => {
   if (!editing) return edit(true);
+  while (busy) await tick();
   const next = $('area').value.replaceAll('\r\n', '\n');
   if (next === now || (await put(next)).ok) edit(false); else $('area').focus(); // with a mistake in it, it stays open
 });
@@ -147,13 +149,16 @@ export const note = () => told ?? { note: null, message: 'The player has sent no
 /** There is no agent on this page, so what comes is always the same boss, in the place that was drawn. */
 let bosses = 0;
 async function boss(marks) {
-  const at = (marks.findLast(m => m.tool === 'circle') ? [marks.findLast(m => m.tool === 'circle')] : marks).flatMap(m => m.points), xs = at.map(p => p[0]), ys = at.map(p => p[1]), mid = (a, or) => a.length ? (Math.min(...a) + Math.max(...a)) / 2 : or, wide = a => a.length ? Math.max(...a) - Math.min(...a) : 0;
+  while (busy) await tick();
+  // where: the last circle, or the tip of the last arrow, or all marks together
+  const ring = marks.findLast(m => m.tool === 'circle'), arrow = marks.findLast(m => m.tool === 'arrow');
+  const at = ring ? ring.points : arrow ? [arrow.points.at(-1)] : marks.flatMap(m => m.points), xs = at.map(p => p[0]), ys = at.map(p => p[1]), mid = (a, or) => a.length ? (Math.min(...a) + Math.max(...a)) / 2 : or, wide = a => a.length ? Math.max(...a) - Math.min(...a) : 0;
   const r = Math.round(Math.max(26, Math.min(80, Math.max(wide(xs), wide(ys)) / 2))), x = Math.round(Math.max(r, Math.min(640 - r, mid(xs, 320)))), y = Math.round(Math.max(r + 10, Math.min(345 - r, mid(ys, 230))));
   const line = `const BOSS = { name: 'boss ${++bosses}', x: ${x}, y: ${y}, r: ${r}, lives: 8 };`;
   let next = now.replace(/const BOSS = .*;/, line);
   if (next === now) next = BOSS.reduce((t, [a, c]) => t.replace(a, () => c.replace('BOSS_LINE', line)), now);
   const ok = next.includes(line) && (await put(next, 'A boss where you drew')).ok;
-  $('note-why').textContent = ok ? 'No agent is on this page, so a ready-made boss comes to the place you drew. In your own game your agent builds what you asked for.' : 'No agent is on this page. In your own game your agent builds what you asked for.';
+  $('note-why').textContent = ok ? `No agent is on this page, so ${marks.length ? 'a ready-made boss comes to the place you drew' : 'you get a ready-made boss whatever you write'}. In your own game your agent builds what you asked for.` : 'No agent is on this page. In your own game your agent builds what you asked for.';
 }
 const BOSS = [
   ["const COLOURS", "BOSS_LINE\nconst hits = {};\nconst COLOURS"],
@@ -191,6 +196,7 @@ $('line').addEventListener('submit', e => {
   if (asked) written(true);
   const words = $('words').value.trim(), marks = sheet.marks.map(m => ({ tool: m.tool, colour: Object.keys(COLOURS).find(c => COLOURS[c] === m.colour), ...m.text && { text: m.text }, from: m.points[0].map(Math.round), to: m.points.at(-1).map(Math.round) }));
   if (!words && !marks.length) { $('words').placeholder = 'Draw something or write a wish first'; $('words').focus(); return }
+  sheet.cross = null; sheet.paint();
   const state = running.state();
   told = { note: words, marks, state, picture: [640, 400] };
   $('note-pic').src = $('sheet').toDataURL('image/jpeg', 0.9);
@@ -198,7 +204,7 @@ $('line').addEventListener('submit', e => {
   $('note').hidden = false;
   close();
   boss(sheet.marks);
-  $('note').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+  $('game').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); // the boss first
 });
 let near = false;
 new IntersectionObserver(([e]) => { near = e.isIntersecting }, { threshold: 0.5 }).observe($('game'));

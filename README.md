@@ -8,7 +8,7 @@ You play and say what should be different. Your coding agent edits the code,<br>
 
 [Try it on the page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
 
-[![Kaplan Royal, a 3D battle royale, changing while it is played](site/media/kaplan.webp)](https://avivmamon.github.io/wingman.js/#ways)
+[![Kaplan Royal, a 3D battle royale, changing while it is played](site/media/kaplan.webp)](https://avivmamon.github.io/wingman.js/#type)
 
 <sub><!-- film -->Three wishes, one round, answered by Claude Sonnet, which had never seen the game: 90, 27 and 21 seconds. The clock is real; the waiting is shown faster. Two more wishes in that session needed the game to start again, and are not in the film.<!-- /film --></sub>
 
@@ -48,7 +48,7 @@ It finds your game by itself: the `dev` script in `package.json`, or a plain `in
 
 | The player draws | 60 s later |
 |---|---|
-| ![A pen sketch of two wings on the back of the player](site/media/draw1.jpg) | ![The player with big golden feathered wings](site/media/wings1.jpg) |
+| ![A pen sketch of two wings on the back of the player](site/media/draw1.webp) | ![The player with big golden feathered wings](site/media/wings1.webp) |
 | "Give him big golden wings like these, and they flap" | Built by Claude Sonnet, in after F9, because the wings are made when the game starts |
 
 [Draw on a live game yourself](https://avivmamon.github.io/wingman.js/#try), in the browser, with nothing installed.

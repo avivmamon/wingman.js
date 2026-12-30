@@ -3,7 +3,8 @@
 ## Not released yet
 
 - The picture for a drawing is never black any more. In a game that leaves out pictures on a fast screen it sometimes was
-- The page has the drawing mode to try on a live game
+- Words at the edge of a drawing are no longer cut off, and a long line gets smaller
+- The page is new and has the drawing mode to try on a live game
 
 ## 0.1.0
 

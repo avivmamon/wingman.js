@@ -4,7 +4,7 @@ export const COLOURS = { yellow: '#ffe03d', red: '#ff3b3b', white: '#ffffff' };
 export const TOOLS = ['pen', 'circle', 'arrow', 'text'];
 
 /** Line width and text height that look the same on a small and a large picture. */
-export const sizes = w => ({ line: Math.max(4, Math.round(w / 260)), font: Math.max(18, Math.round(w / 40)) });
+export const sizes = w => ({ line: Math.max(4, Math.round(w / 260)), font: Math.max(26, Math.round(w / 40)) });
 
 /** Where a point of the window lands in the picture, which is shown whole and centred in `box`. */
 export function toPicture(x, y, box, w, h) {
@@ -28,13 +28,17 @@ export function real(m) {
 }
 
 export function paintMark(g, m, width) {
-  const { line, font } = sizes(width), a = m.points[0], b = m.points[m.points.length - 1];
+  const { line, font: big } = sizes(width), a = m.points[0], b = m.points[m.points.length - 1];
   g.lineCap = g.lineJoin = 'round';
   if (m.tool === 'text') {
-    g.font = `${font}px "Lilita One", "Arial Black", sans-serif`; g.textBaseline = 'middle';
+    const face = '"Lilita One", "Arial Black", sans-serif', high = g.canvas.height;
+    g.font = `${big}px ${face}`; g.textBaseline = 'middle';
+    const font = Math.min(big, Math.floor(big * (width - big / 2) / g.measureText(m.text).width)); // a long line gets smaller
+    g.font = `${font}px ${face}`;
     const x = Math.max(font / 4, Math.min(a[0], width - g.measureText(m.text).width - font / 4)); // words at the edge move in
-    g.strokeStyle = '#0b1230'; g.lineWidth = font / 5; g.strokeText(m.text, x, a[1]);
-    g.fillStyle = m.colour; g.fillText(m.text, x, a[1]);
+    const y = Math.max(font * 0.7, Math.min(a[1], high - font * 0.7));
+    g.strokeStyle = '#0b1230'; g.lineWidth = font / 5; g.strokeText(m.text, x, y);
+    g.fillStyle = m.colour; g.fillText(m.text, x, y);
     return;
   }
   const path = new Path2D();
@@ -56,12 +60,15 @@ export const paint = (g, base, marks) => { g.drawImage(base, 0, 0); for (const m
 /** The canvas the owner draws on. `askText(clientX, clientY, done)` asks for the words of a text mark. */
 export class Sheet {
   constructor(canvas, askText) {
-    this.canvas = canvas; this.askText = askText; this.base = null; this.marks = []; this.now = null;
+    this.canvas = canvas; this.askText = askText; this.base = null; this.marks = []; this.now = null; this.cross = null;
     this.tool = 'pen'; this.colour = COLOURS.yellow;
     canvas.addEventListener('pointerdown', e => this.down(e));
     canvas.addEventListener('pointermove', e => this.move(e));
     canvas.addEventListener('pointerup', () => this.up());
     canvas.addEventListener('pointercancel', () => this.up());
+    // without a mouse: the arrow keys move a cross, Space starts a mark and ends it
+    canvas.addEventListener('keydown', e => this.key(e));
+    canvas.addEventListener('blur', () => { if (this.cross) { this.up(); this.cross = null; this.paint() } });
   }
   show(base) {
     this.base = base; this.marks = []; this.now = null;
@@ -83,8 +90,32 @@ export class Sheet {
     if (this.now.tool === 'pen') this.now.points.push(this.at(e)); else this.now.points[1] = this.at(e);
     this.paint();
   }
+  key(e) {
+    const [x, y] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] ?? [0, 0], go = !!(x || y);
+    if (!this.base || !go && e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    const { width: w, height: h } = this.base, step = w / (e.shiftKey ? 16 : 64);
+    this.cross ??= [w / 2, h / 2];
+    if (go) {
+      this.cross = [Math.min(w, Math.max(0, this.cross[0] + x * step)), Math.min(h, Math.max(0, this.cross[1] + y * step))];
+      if (this.now?.tool === 'pen') this.now.points.push(this.cross); else if (this.now) this.now.points[1] = this.cross;
+    } else if (this.now) return this.up();
+    else {
+      const m = { tool: this.tool, colour: this.colour, points: [this.cross], text: '' }, box = this.canvas.getBoundingClientRect();
+      if (this.tool === 'text') return this.askText(box.left + this.cross[0] / w * box.width, box.top + this.cross[1] / h * box.height, text => this.add({ ...m, text }));
+      this.now = m;
+    }
+    this.paint();
+  }
   up() { if (!this.now) return; const m = this.now; this.now = null; this.add(m) }
   add(m) { if (this.base && real(m)) this.marks.push(m); this.paint() }
   undo() { this.marks.pop(); this.paint() }
-  paint() { if (this.base) paint(this.canvas.getContext('2d'), this.base, this.now ? [...this.marks, this.now] : this.marks) }
+  paint() {
+    if (!this.base) return;
+    const g = this.canvas.getContext('2d');
+    paint(g, this.base, this.now ? [...this.marks, this.now] : this.marks);
+    if (!this.cross) return;
+    const [x, y] = this.cross, r = this.base.width / 40, path = new Path2D(`M${x - r} ${y}H${x + r}M${x} ${y - r}V${y + r}`);
+    for (const [colour, wide] of [['#0b1230', 6], ['#ffffff', 2]]) { g.strokeStyle = colour; g.lineWidth = wide; g.stroke(path) }
+  }
 }

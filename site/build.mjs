@@ -62,10 +62,12 @@ ${scripts}
 
 // ---- the first page ----
 const games = JSON.parse(read('games.json')), there = f => existsSync(join(HERE, 'media', f));
-const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls data-start="Watch ${g.wishes.length > 1 ? `${g.wishes.length} wishes` : 'the wish'} go in" preload="none" data-poster="media/${g.id}.jpg" width="960" height="540" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
+const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls data-start="Watch ${g.wishes.length > 1 ? `${g.wishes.length} wishes` : 'the wish'} go in" preload="none" data-poster="media/${g.id}.jpg" width="960" height="480" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
 <h3><a href="${g.url}">${esc(g.name)}</a></h3><p>${esc(g.what)}</p><ul>${g.wishes.map(([w, s]) => `<li><span>${esc(w)}</span><b>${s} s</b></li>`).join('')}</ul></article>`).join('\n');
 const first = read('src/index.html').replace('{{GAMES}}', () => cards).replace('{{FILMNOTE}}', () => esc(read('film.txt').trim()));
-page('', 'wingman.js: change your browser game while you play it', description, first, { json: APP, scripts: '<script type="module" src="app/page.js"></script><script type="module" src="app/live.js"></script><script type="module" src="app/webmcp.js"></script>' });
+// a film without JavaScript: with its picture and the bar of the browser
+const plain = first.replace(/<video [^>]*data-poster=[^>]*>.*?<\/video>/gs, v => `${v}<noscript>${v.replace(/ (id|data-start|data-loop|preload|loop)(="[^"]*")?(?=[ >])/g, '').replace('data-poster', 'preload="none" poster').replace('<video', '<video class="plain"')}</noscript>`);
+page('', 'wingman.js: change your browser game while you play it', description, plain, { json: APP, scripts: '<script type="module" src="app/page.js"></script><script type="module" src="app/webmcp.js"></script>' });
 
 // ---- the pages that are Markdown ----
 const mdOf = f => read(`pages/${f}.md`).replaceAll('{{REPO}}', REPO).replaceAll('{{BASE}}', BASE).replaceAll('{{VERSION}}', version).replaceAll('{{GAMES}}', `| Game | Wish | In the game after |\n|---|---|---|\n${games.flatMap(g => g.wishes.map(([w, s]) => `| [${g.name}](${g.url}) | ${w} | ${s} s |`)).join('\n')}`);
