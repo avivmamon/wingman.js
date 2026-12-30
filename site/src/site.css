@@ -39,3 +39,4 @@ footer{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;gap:8px 26px
 @media(max-width:900px){.top,.agents{grid-template-columns:minmax(0,1fr)}.how li,.how li:nth-child(n+4){grid-column:span 6}.honest ul{columns:1}}
 @media(max-width:620px){.grid{grid-template-columns:minmax(0,1fr)}#wishes button{font-size:14px;padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.cmd code { white-space: normal; overflow-wrap: anywhere; overflow-x: visible }
