@@ -19,13 +19,13 @@ Then start your agent in the folder, allow the server, and say **start wingman**
 | Key | What it does |
 |---|---|
 | F1 | Type a wish |
-| F2 | Draw on the picture |
+| F2 | Draw on the game: pen, circle, arrow and text, in three colours |
 | F3 | Say it |
 | F4 | Record a few seconds |
 | F8 | The list of tasks, also to take one back |
 | F9 | Take an update that needs the game to start again |
 
-The game stands still while you write or draw. A change goes in by itself as soon as it is ready.
+The game stands still while you write or draw. Your agent gets the picture twice, with your drawing and without it. A change goes in by itself as soon as it is ready.
 
 ## How it finds your game
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Not released yet
+
+- The picture for a drawing is never black any more. In a game that leaves out pictures on a fast screen it sometimes was
+- The page has the drawing mode to try on a live game
+
 ## 0.1.0
 
 The first version.

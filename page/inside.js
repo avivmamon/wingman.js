@@ -72,7 +72,7 @@
   window.cancelAnimationFrame = id => kept.delete(id) || undraw(id);
   function pause() {
     // after the picture that is asked for already: that one is copied, for the drawing buffer is not kept
-    still = new Promise(done => draw(() => { done(copy()); if (held && !paused) { began = clock(); paused = true } }));
+    still = new Promise(done => shoot(url => { done(url); if (held && !paused) { began = clock(); paused = true } }));
   }
   function goOn() {
     still = null;
@@ -320,9 +320,20 @@
     const to = document.createElement('canvas');
     to.width = c.width; to.height = c.height;
     to.getContext('2d').drawImage(c, 0, 0);
-    return to.toDataURL('image/jpeg', 0.9);
+    return to;
   }
-  const picture = async id => post('picture', { id, url: await (still ?? new Promise(done => draw(() => done(copy())))) });
+  /** Nothing in it: a game that leaves out some pictures of a fast screen has an empty buffer in those. */
+  function empty(from) {
+    const to = document.createElement('canvas'), g = to.getContext('2d');
+    to.width = to.height = 16;
+    g.drawImage(from, 0, 0, 16, 16);
+    return g.getImageData(0, 0, 16, 16).data.every((v, i) => i % 4 === 3 || v === 0);
+  }
+  /** The next picture that shows something, or after 20 a black one: then the game is black. */
+  function shoot(done, tries = 20) {
+    draw(() => { const c = copy(); if (c && tries && empty(c)) return shoot(done, tries - 1); done(c ? c.toDataURL('image/jpeg', 0.9) : '') });
+  }
+  const picture = async id => post('picture', { id, url: await (still ?? new Promise(shoot)) });
 
   addEventListener('message', e => {
     const m = e.data;

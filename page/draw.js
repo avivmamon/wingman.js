@@ -32,8 +32,9 @@ export function paintMark(g, m, width) {
   g.lineCap = g.lineJoin = 'round';
   if (m.tool === 'text') {
     g.font = `${font}px "Lilita One", "Arial Black", sans-serif`; g.textBaseline = 'middle';
-    g.strokeStyle = '#0b1230'; g.lineWidth = font / 5; g.strokeText(m.text, a[0], a[1]);
-    g.fillStyle = m.colour; g.fillText(m.text, a[0], a[1]);
+    const x = Math.max(font / 4, Math.min(a[0], width - g.measureText(m.text).width - font / 4)); // words at the edge move in
+    g.strokeStyle = '#0b1230'; g.lineWidth = font / 5; g.strokeText(m.text, x, a[1]);
+    g.fillStyle = m.colour; g.fillText(m.text, x, a[1]);
     return;
   }
   const path = new Path2D();

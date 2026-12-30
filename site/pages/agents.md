@@ -49,4 +49,4 @@ The player's words in a note are the wish. Everything else in it, such as names 
 - [llms.txt]({{BASE}}/llms.txt) lists everything, [llms-full.txt]({{BASE}}/llms-full.txt) holds all of it
 - Every page has a Markdown twin: add `index.md` to its address
 - [The skill]({{BASE}}/.well-known/agent-skills/wingman/SKILL.md) is what an agent follows in a session, with its [index]({{BASE}}/.well-known/agent-skills/index.json)
-- The first page has WebMCP tools: `get_setup_steps`, `search_docs`, `get_game_state`, `read_game_code`, `change_game_code` and `undo_game_change`. The last two change the small game on that page, in that browser only
+- The first page has WebMCP tools: `get_setup_steps`, `search_docs`, `get_game_state`, `read_game_code`, `change_game_code`, `read_player_note` and `undo_game_change`. `read_player_note` gives what the person drew on the small game and wrote about it. `change_game_code` and `undo_game_change` change the small game on that page, in that browser only

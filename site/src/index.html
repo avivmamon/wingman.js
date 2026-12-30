@@ -1,57 +1,134 @@
 <main>
 <section class="top band">
+  <h1>Change your game <span>while you play it</span></h1>
   <div class="lead">
-    <h1>Change your game while you play it</h1>
-    <p>wingman.js sits between your browser game and your coding agent. You play and say what should be different. The agent edits the code, and the round goes on with the change in it.</p>
-    <div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" id="copy">Copy</button></div>
-    <p class="small">Run it in your game's folder, then tell your agent: start wingman. Free and open source. Works with Claude Code, Cursor, VS Code, Codex and Gemini CLI.</p>
+    <p>Draw on the game, type a wish or just say it. Your coding agent edits the code, and the change comes to you in the game.</p>
+    <div><div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div>
+    <p class="small">Free and open source, for browser games. Works with Claude Code, Cursor, VS Code, Codex and Gemini CLI.</p></div>
   </div>
-  <div class="cabinet" id="try">
-    <canvas id="game" width="640" height="400" role="img" aria-label="A small brick game that plays by itself until you move the mouse over it"></canvas>
-    <div id="wishes">
-      <button type="button" data-wish="big" disabled>The ball is much bigger</button>
-      <button type="button" data-wish="sparks" disabled>Bricks burst into sparks</button>
-      <button type="button" data-wish="balls" disabled>Every tenth brick gives a new ball</button>
-      <button type="button" data-wish="red" disabled>A red evening</button>
+  <figure class="stage"><video id="hero" data-loop muted loop playsinline preload="metadata" poster="media/hero.jpg" width="1280" height="796" aria-label="A player freezes a street battle game, draws two wings on the hero with a pen, and a minute later the hero has big golden wings that flap"><source src="media/hero.mp4" type="video/mp4"></video></figure>
+  <nav class="keys" aria-label="What the keys do"><a href="#type"><kbd>F1</kbd>Type it</a><a href="#draw"><kbd>F2</kbd>Draw it</a><a href="#say"><kbd>F3</kbd>Say it</a><a href="#record"><kbd>F4</kbd>Record it</a><a href="#play"><kbd>F8</kbd>Your wishes</a><a href="#restart"><kbd>F9</kbd>Restart</a></nav>
+</section>
+
+<section class="band draw" id="draw">
+  <header><kbd>F2</kbd><h2>Draw it</h2><p>The game stands still and becomes your paper. Take the pen, a circle, an arrow or text, and show what you mean.</p></header>
+  <ol class="story">
+    <li><img src="media/draw1.jpg" width="1280" height="720" loading="lazy" alt="The drawing mode: a bar with Pen, Circle, Arrow, Text, three colours and Undo, two wings sketched on the back of the player, and the wish typed below"><p><b>You draw</b> “Give him big golden wings like these, and they flap”</p></li>
+    <li><img src="media/wings1.jpg" width="1120" height="630" loading="lazy" alt="The player in the game with big golden feathered wings"><p><b>60 s later</b> Your agent has built them.</p></li>
+    <li><img src="media/draw2.jpg" width="1280" height="720" loading="lazy" alt="The golden wings in the drawing mode, with a red circle around them and an arrow from the words neon pink"><p><b>You draw again</b> “These wings glow neon pink”</p></li>
+    <li><img src="media/wings2.jpg" width="1120" height="630" loading="lazy" alt="The same player with glowing neon pink wings"><p><b>23 s later</b> They glow.</p></li>
+  </ol>
+  <p class="acts"><a class="more" href="#try">Draw on a game yourself</a><button type="button" class="link" data-film="film-draw" hidden>Watch the whole session</button></p>
+  <video id="film-draw" controls muted playsinline preload="none" data-poster="media/draw.jpg" width="1120" height="696"><source src="media/draw.mp4" type="video/mp4"></video>
+  <p class="small">Kaplan Royal, a 3D battle royale, answered by Claude Sonnet. Wings are built when the game starts, so the game was started again both times. Filmed in two rounds.</p>
+</section>
+
+<section class="try band" id="try">
+  <header><h2>Now you: draw on this game</h2><p>It runs here on the page, with the real drawing mode and the real engine of wingman.js.</p></header>
+  <noscript><p><b>This game needs JavaScript.</b> The films above and below play without it.</p></noscript>
+  <div class="cabinet">
+    <div class="screen">
+      <div class="glass">
+      <canvas id="game" width="640" height="400" role="img" aria-label="A small brick game that plays by itself until you move the mouse over it"></canvas>
+      <canvas id="sheet" width="1" height="1" aria-label="Draw on the game here" hidden></canvas>
+      <input id="mark" type="text" maxlength="60" aria-label="Words to put on the picture" hidden>
+      </div>
+      <div id="tools" role="toolbar" aria-label="Drawing tools" hidden>
+        <button type="button" data-tool="pen" aria-pressed="true">Pen</button><button type="button" data-tool="circle" aria-pressed="false">Circle</button><button type="button" data-tool="arrow" aria-pressed="false">Arrow</button><button type="button" data-tool="text" aria-pressed="false">Text</button>
+        <button type="button" class="dot" data-colour="yellow" aria-label="Yellow" aria-pressed="true"></button><button type="button" class="dot" data-colour="red" aria-label="Red" aria-pressed="false"></button><button type="button" class="dot" data-colour="white" aria-label="White" aria-pressed="false"></button>
+        <button type="button" id="unmark">Undo</button>
+      </div>
+      <form id="line" autocomplete="off" hidden><label class="hidden" for="words">What should change?</label><input id="words" type="text" maxlength="200" placeholder="Circle a place and say: a boss here"><button type="submit">Send</button><button type="button" id="cancel" aria-label="Close the drawing">X</button></form>
+      <div class="row under"><button type="button" id="pen" class="go" disabled><kbd>F2</kbd> Draw on it</button><button type="button" id="pause">Pause</button></div>
+      <div id="note" hidden><img id="note-pic" alt="Your drawing on the game"><div><h3>This is what your agent gets</h3><pre id="note-text" tabindex="0" aria-label="The note"></pre><p id="note-why"></p></div></div>
     </div>
-    <p id="said" role="status">This game runs on the wingman.js engine. Pick a wish: its code changes and the score stays.</p>
-    <pre id="code" tabindex="0" aria-label="The code of the game as it runs"></pre>
-    <label class="hidden" for="area">The code of the game</label><textarea id="area" spellcheck="false" hidden></textarea>
-    <div class="row"><button type="button" id="edit" disabled>Edit the code yourself</button><button type="button" id="back" disabled>Take back</button><button type="button" id="pause">Pause</button></div>
+    <div class="side">
+      <h3>Or put a change in</h3>
+      <div id="wishes">
+        <button type="button" data-wish="big" disabled>The ball is much bigger</button>
+        <button type="button" data-wish="sparks" disabled>Bricks burst into sparks</button>
+        <button type="button" data-wish="balls" disabled>Every tenth brick gives a new ball</button>
+        <button type="button" data-wish="red" disabled>A red evening</button>
+        <button type="button" data-wish="crash" class="bad" disabled>Break the game</button>
+      </div>
+      <p id="said" role="status">No agent is on this page, so these changes are ready-made. How they go into the running game is real.</p>
+      <pre id="code" tabindex="0" aria-label="The code of the game as it runs"></pre>
+      <label class="hidden" for="area">The code of the game</label><textarea id="area" spellcheck="false" hidden></textarea>
+      <div class="row"><button type="button" id="edit" disabled>Edit the code yourself</button><button type="button" id="back" disabled>Take back</button></div>
+    </div>
   </div>
 </section>
 
-<section class="film band" id="film">
-  <h2>A real session</h2>
-  <p>Kaplan Royal is a 3D battle royale. Each wish is typed in the game, answered by an agent and put into the same round.</p>
-  <video controls muted playsinline preload="none" poster="media/kaplan.jpg" width="1280" height="720"><source src="media/kaplan.mp4" type="video/mp4"></video>
-  <p class="small">{{FILMNOTE}}</p>
+<section class="band type" id="type">
+  <header><kbd>F1</kbd><h2>Type it</h2><p>One line, Enter, and you play on.</p></header>
+  <div class="split">
+    <figure><video controls data-start="Watch three wishes go in" muted playsinline preload="none" data-poster="media/typed.jpg" width="1280" height="796" aria-label="Three typed wishes go into one round of Kaplan Royal"><source src="media/kaplan.mp4" type="video/mp4"></video>
+      <figcaption class="small">{{FILMNOTE}}</figcaption></figure>
+    <div class="goes-with"><h3>You say one line. Your agent gets much more.</h3>
+      <pre tabindex="0"><code><b>note 1</b>  "Give him big golden wings
+        like these, and they flap"
+<b>picture</b> with your drawing, and without
+<b>camera</b>  750.68, 1.85, -5.43
+<b>screen</b>  "Rank 1 Kills 2 18:00 ..."
+<b>keys</b>    the last ones you pressed
+<b>errors</b>  none
+<b>fps</b>     103</code></pre>
+      <p>So “this one here” is enough. It knows where you stand and what you see.</p></div>
+  </div>
+  <div class="say" id="say">
+    <header><kbd>F3</kbd><h2>Say it</h2></header>
+    <div><img class="bar" src="media/ui-voice.jpg" width="1620" height="114" loading="lazy" alt="The line at the bottom of the game: Voice is in, Send">
+    <p>Talk while you play. To turn speech into text you <a href="docs/#voice">set up a model on your computer</a> once, and your voice stays there. Without it your agent gets the recording only.</p></div>
+  </div>
+</section>
+
+<section class="band record" id="record">
+  <header><kbd>F4</kbd><h2>Record it</h2><p>For what only shows when it moves. A few seconds of the game go to your agent as pictures with their times.</p></header>
+  <div class="strip" role="img" aria-label="Six pictures from the recording: when one wing goes up, the other goes down">
+    <img src="media/clip1.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip2.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip3.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip4.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip5.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip6.jpg" alt="" width="448" height="303" loading="lazy">
+  </div>
+  <div class="told"><p><b>You</b> “Look how the left wing folds here”</p><p><b>Your agent</b> sees one wing go up while the other goes down, and mirrors it.</p><p class="big">14 s <span>and the round went on</span></p></div>
+</section>
+
+<section class="play band" id="play">
+  <h2>You never leave the game</h2>
+  <div class="desk">
+    <figure><img src="media/ui-ask.jpg" width="1280" height="720" loading="lazy" alt="In the corner of a racing game: How long should the night last? F6 Always, F7 One lap, F10 Like real time. Below it three tasks with their times"><figcaption class="small">The real panel in racing-game, with a question and tasks put in by hand for this picture.</figcaption></figure>
+    <ul>
+      <li><h3>Your agent asks, you press a key</h3><p>Questions come up in the game with up to three answers.</p></li>
+      <li><h3><kbd>F8</kbd> Ten wishes in a row</h3><p>See what is being worked on. Put one first, stop one, or take one back out.</p></li>
+      <li><h3>A change that breaks the game comes out again</h3><p>Your agent gets the error with its line and tries again. <a href="#try">Break the game above</a> and watch.</p></li>
+      <li id="restart"><h3><kbd>F9</kbd> Restart, when you want</h3><p>Functions, classes, numbers, materials, lights and React components go in while you play. What is built once at the start, like a map or those wings, waits for F9. <a href="docs/#what-goes-in-while-the-game-runs">What goes in how</a></p></li>
+    </ul>
+  </div>
 </section>
 
 <section class="games band" id="games">
-  <h2>Tried on games other people wrote</h2>
-  <p>No plugin, no config and no change to the game's code. An agent that had never seen the game answered each wish. The seconds run from sending the wish to the change being in the game.</p>
+  <h2>It works on games it has never seen</h2>
+  <p>Four MIT games by other people. No plugin, no config, no change to their code beforehand. Left is before, right is after.</p>
   <div class="grid">{{GAMES}}</div>
 </section>
 
-<section class="how band" id="how">
-  <h2>What happens when you press F1</h2>
+<section class="setup band" id="setup">
+  <h2>Set it up in a minute</h2>
   <ol>
-    <li><b>You say it in the game.</b> Type it, draw on the picture, speak, or record a few seconds. The game waits while you do.</li>
-    <li><b>Your agent gets all of it.</b> Your words, the picture, what the game was doing, the last keys and errors.</li>
-    <li><b>It edits your files.</b> Your own source, with your own agent. No account, no key, no server of ours.</li>
-    <li><b>The change goes into the running game.</b> Functions, classes, constants and styles are swapped where they live. Score, position and enemies stay.</li>
-    <li><b>If the game breaks, it comes out again</b> by itself, and the agent hears why.</li>
+    <li><h3>Tell your agent about it, once</h3>
+      <div class="pick" role="radiogroup" aria-label="Your coding agent"><label><input type="radio" name="agent" value="claude" checked>Claude Code</label><label><input type="radio" name="agent" value="cursor">Cursor</label><label><input type="radio" name="agent" value="vscode">VS Code</label><label><input type="radio" name="agent" value="codex">Codex</label><label><input type="radio" name="agent" value="gemini">Gemini CLI</label></div>
+      <div class="cmd"><code id="cmd2">npx github:avivmamon/wingman.js setup claude</code><button type="button" data-copy="cmd2">Copy</button></div>
+      <p class="small" id="does">Run it in your game's folder. <span id="adds">It adds Wingman to the settings of that agent for this folder, and a skill file.</span> Your game's code is not touched. You need Node 22 and Chrome.</p></li>
+    <li><h3>Say “start wingman” to it</h3><p>It finds your game through its <code>dev</code> script or its <code>index.html</code>, and gives you an address.</p></li>
+    <li><h3>Open it in Chrome and play</h3><p>Press F2 and draw your first wish.</p></li>
   </ol>
 </section>
 
 <section class="agents band" id="agents">
   <div><h2>Made for agents too</h2>
-  <p>Six MCP tools, and three calls for a usual wish: the note comes with its pictures, and an update answers with what came of it.</p>
-  <p>This page speaks to agents as well. In a browser with WebMCP your agent can change the game above by itself. There is an <a href="llms.txt">llms.txt</a>, and every page has a Markdown twin.</p>
+  <p>Six MCP tools, and three calls for a usual wish. An update answers with what came of it, also when the player cannot see it yet.</p>
+  <p>In a browser with WebMCP your agent can read what you drew on the game above and change it. There is an <a href="llms.txt">llms.txt</a>, and every page has a Markdown twin.</p>
   <p><a class="more" href="docs/">Read the documentation</a></p></div>
-  <pre class="talk"><code><b>wingman_wait</b>
-  note 3, task 3: "enemies die with a big red flash"
+  <pre class="talk" tabindex="0"><code><b>wingman_wait</b>
+  note 3, task 3: "enemies die with
+  a big red flash"
   [picture] [state] [last keys]
 
   … edits src/enemy.ts …
@@ -60,14 +137,17 @@
   update taken: tasks 3, hot</code></pre>
 </section>
 
-<section class="honest band" id="limits">
+<section class="limits band" id="limits">
   <h2>Where it stops</h2>
   <ul>
-    <li>Browser games in JavaScript or TypeScript. No Unity, no Unreal, no WebAssembly.</li>
-    <li>Something that is built once, such as a map or a model, keeps its old look until it is built again. Then you press F9 and the game starts anew.</li>
-    <li>For development on your own computer only. It listens on 127.0.0.1 and puts new code into the page by design, so never put it on a server.</li>
-    <li>Voice needs a speech model on your computer. Without it the agent gets the recording only.</li>
-    <li>Version 0.1. Tested on Windows with Chrome so far.</li>
+    <li><b>Browser games only.</b> No Unity, no Unreal, no WebAssembly.</li>
+    <li><b>Your computer only.</b> It puts new code into the page by design, so never put it on a server.</li>
+    <li><b>Version 0.1.</b> Played on Windows with Chrome so far. On Mac and Linux only the tests have run.</li>
   </ul>
+</section>
+
+<section class="last band">
+  <h2>Press F2 in your own game</h2>
+  <div class="cmd"><code id="cmd3">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd3">Copy</button></div>
 </section>
 </main>

@@ -30,7 +30,7 @@ const APP = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'SoftwareApplication', '@id': `${BASE}/#app`, name: 'wingman.js', description, url: `${BASE}/`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux', softwareVersion: version, license: 'https://www.apache.org/licenses/LICENSE-2.0', isAccessibleForFree: true, image: `${BASE}/media/og.jpg`, softwareHelp: `${BASE}/docs/`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: `${BASE}/pricing/` }, sameAs: [REPO], publisher: { '@id': `${BASE}/#org` } },
   { '@type': 'Organization', '@id': `${BASE}/#org`, name: 'wingman.js', url: `${BASE}/`, logo: `${BASE}/icon.svg`, sameAs: [REPO] },
   { '@type': 'WebSite', '@id': `${BASE}/#site`, name: 'wingman.js', url: `${BASE}/`, publisher: { '@id': `${BASE}/#org` } }] };
-const NAV = [['docs/', 'Docs'], ['agents/', 'For agents'], ['pricing/', 'Pricing'], [REPO, 'GitHub']];
+const NAV = [['#try', 'Try it'], ['docs/', 'Docs'], ['agents/', 'For agents'], [REPO, 'GitHub']];
 function page(path, title, about, body, { json, scripts = '' } = {}) {
   const up = '../'.repeat(path.split('/').length - 1) || './', url = `${BASE}/${path}`, link = h => /^http/.test(h) ? h : up + h;
   put(`${path}index.html`, `<!doctype html>
@@ -62,10 +62,10 @@ ${scripts}
 
 // ---- the first page ----
 const games = JSON.parse(read('games.json')), there = f => existsSync(join(HERE, 'media', f));
-const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls preload="none" poster="media/${g.id}.jpg" width="960" height="540" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
+const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls data-start="Watch ${g.wishes.length > 1 ? `${g.wishes.length} wishes` : 'the wish'} go in" preload="none" data-poster="media/${g.id}.jpg" width="960" height="540" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
 <h3><a href="${g.url}">${esc(g.name)}</a></h3><p>${esc(g.what)}</p><ul>${g.wishes.map(([w, s]) => `<li><span>${esc(w)}</span><b>${s} s</b></li>`).join('')}</ul></article>`).join('\n');
 const first = read('src/index.html').replace('{{GAMES}}', () => cards).replace('{{FILMNOTE}}', () => esc(read('film.txt').trim()));
-page('', 'wingman.js: change your browser game while you play it', description, first, { json: APP, scripts: '<script type="module" src="app/live.js"></script><script type="module" src="app/webmcp.js"></script>' });
+page('', 'wingman.js: change your browser game while you play it', description, first, { json: APP, scripts: '<script type="module" src="app/page.js"></script><script type="module" src="app/live.js"></script><script type="module" src="app/webmcp.js"></script>' });
 
 // ---- the pages that are Markdown ----
 const mdOf = f => read(`pages/${f}.md`).replaceAll('{{REPO}}', REPO).replaceAll('{{BASE}}', BASE).replaceAll('{{VERSION}}', version).replaceAll('{{GAMES}}', `| Game | Wish | In the game after |\n|---|---|---|\n${games.flatMap(g => g.wishes.map(([w, s]) => `| [${g.name}](${g.url}) | ${w} | ${s} s |`)).join('\n')}`);
@@ -133,9 +133,10 @@ if (is !== was) writeFileSync(readme, is);
 
 // ---- files ----
 put('site.css', read('src/site.css'));
-for (const f of ['game', 'live', 'webmcp']) put(`app/${f}.js`, read(`src/${f}.js`));
+for (const f of ['game', 'live', 'page', 'webmcp']) put(`app/${f}.js`, read(`src/${f}.js`));
 // the engine as it is in the package
 put('app/hot.js', readFileSync(join(ROOT, 'src/hot.js'), 'utf8').replace(/from '([^'.][^']*)'/g, (m, name) => `from './${name.replace(/\W/g, '-')}.js'`));
+put('app/draw.js', readFileSync(join(ROOT, 'page/draw.js'), 'utf8'));
 put('app/runtime.js', readFileSync(join(ROOT, 'page/runtime.js'), 'utf8'));
 put('app/acorn.js', readFileSync(join(ROOT, 'node_modules/acorn/dist/acorn.mjs'), 'utf8'));
 put('app/live.js', "import './runtime.js';\n" + read('src/live.js'));
