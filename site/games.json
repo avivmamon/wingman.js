@@ -37,7 +37,6 @@
   },
   {
     "id": "survival",
-    "plain": true,
     "name": "Server Survival",
     "url": "https://github.com/pshenok/server-survival",
     "stars": "6.5k",
@@ -56,7 +55,6 @@
   },
   {
     "id": "racing",
-    "plain": true,
     "name": "racing-game",
     "url": "https://github.com/pmndrs/racing-game",
     "stars": "2.2k",

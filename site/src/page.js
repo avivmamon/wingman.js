@@ -10,10 +10,10 @@ for (const v of document.querySelectorAll('video[data-loop]')) {
   v.controls = false;
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'hold';
-  const show = () => { b.textContent = v.paused ? 'Play' : 'Pause' };
+  const show = () => { b.textContent = v.paused ? '\u25b6\ufe0e' : '\u275a\u275a'; b.setAttribute('aria-label', v.paused ? 'Play the film' : 'Pause the film') };
   v.addEventListener('play', show); v.addEventListener('pause', show); show();
   b.addEventListener('click', () => { wanted = v.paused; wanted ? v.play() : v.pause() });
-  v.after(b);
+  const box = document.createElement('div'); box.className = 'loop'; v.before(box); box.append(v, b);
   new IntersectionObserver(([e]) => { if (e.isIntersecting && wanted) v.play().catch(() => {}); else v.pause() }, { threshold: 0.25 }).observe(v);
 }
 // the pictures of the films come when they are near, and the bar of the browser only after the first click
@@ -24,11 +24,10 @@ for (const v of document.querySelectorAll('[data-start]')) {
   box.className = 'film'; b.type = 'button'; b.textContent = v.dataset.start;
   v.controls = false; v.before(box); box.append(v);
   if (v.closest('.grid')) { box.classList.add('halves'); v.closest('article').append(b) } else box.after(b);
-  if (v.closest('.plain-card')) box.hidden = true; // no picture before the film
-  b.addEventListener('click', () => { box.hidden = false; v.controls = true; box.classList.add('on'); v.play(); v.focus(); b.remove(); v.scrollIntoView({ block: 'nearest' }) });
+  b.addEventListener('click', () => { v.controls = true; box.classList.add('on'); v.play(); v.focus(); b.remove(); v.scrollIntoView({ block: 'nearest' }) });
 }
 for (const b of document.querySelectorAll('[data-film]')) { b.hidden = false; document.getElementById(b.dataset.film).hidden = true }
-for (const b of document.querySelectorAll('[data-film]')) b.addEventListener('click', () => { const v = document.getElementById(b.dataset.film); v.hidden = false; v.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); v.play() });
+for (const b of document.querySelectorAll('[data-film]')) b.addEventListener('click', () => { const box = document.getElementById(b.dataset.film), v = box.querySelector('video') ?? box; box.hidden = false; v.scrollIntoView({ block: 'center', behavior: calm.matches ? 'auto' : 'smooth' }); v.play() });
 const line = document.getElementById('cmd2'), adds = 'It adds Wingman to the settings of that agent for this folder', ADDS = { claude: `${adds}, and a skill file.`, cursor: `${adds}, and a skill file.`, vscode: `${adds}.`, gemini: `${adds}.`, codex: 'For Codex it prints one line that you run yourself.' };
 for (const r of document.querySelectorAll('[name=agent]')) r.addEventListener('change', () => { line.textContent = line.textContent.replace(/\S+$/, r.value); document.getElementById('adds').textContent = ADDS[r.value] });
 // the game and its engine come when somebody is on the way to them

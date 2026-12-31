@@ -4,13 +4,13 @@
     <h1>Change your game while you play it</h1>
     <div><p>Draw on it or type a wish. Claude Code, Cursor, VS Code, Codex or Gemini CLI changes the code, and you see it in your running game.</p>
     <div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div>
-    <p class="small">Free, Apache 2.0, for browser games. Wingman runs on your computer only.</p></div>
+    <p class="small">Run it in your game's folder. Free, Apache 2.0, for browser games.</p></div>
   </div>
   <div class="stage">
-    <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-draw.jpg" width="880" height="660" aria-label="The game stands still. A pen draws two wings on the back of the player, then the wish is typed below"><source src="media/you-draw.mp4" type="video/mp4"></video>
+    <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-draw.jpg" width="880" height="660" aria-label="The game stands still. A pen draws two big wings on the back of the player, then the wish is typed below"><source src="media/you-draw.mp4" type="video/mp4"></video>
       <figcaption><b>You draw</b> “Give him big golden wings like these, and they flap”</figcaption></figure>
     <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-get.jpg" width="880" height="660" aria-label="The same player runs down the street with big golden wings that flap"><source src="media/you-get.mp4" type="video/mp4"></video>
-      <figcaption><b>60 s later</b> Your agent has built them. One restart, and you fight with wings.</figcaption></figure>
+      <figcaption><b>69 s later</b> Your agent has built the shape you drew. It took one restart.</figcaption></figure>
   </div>
   <nav class="keys" aria-label="What the keys do"><a href="#draw"><kbd>F2</kbd>Draw it</a><a href="#type"><kbd>F1</kbd>Type it</a><a href="#say"><kbd>F3</kbd>Say it</a><a href="#record"><kbd>F4</kbd>Record it</a><a href="#play"><kbd>F8</kbd>Your wishes</a><a href="#restart"><kbd>F9</kbd>Restart</a></nav>
 </section>
@@ -18,36 +18,46 @@
 <section class="band draw" id="draw">
   <header><kbd>F2</kbd><h2>Draw it</h2><p>The game stands still and becomes your paper. Take the pen, a circle, an arrow or text, and show what you mean.</p></header>
   <ol class="story">
-    <li><img src="media/draw2.webp" width="1100" height="880" loading="lazy" alt="The golden wings in the drawing mode, with a red circle around them and an arrow from the words neon pink"><p><b>You draw again</b> “These wings glow neon pink”</p></li>
-    <li><img src="media/wings2.webp" width="1100" height="880" loading="lazy" alt="The same player with glowing neon pink wings"><p><b>23 s later</b> They glow.</p></li>
+    <li><img src="media/map1.webp" width="1100" height="760" loading="lazy" alt="The drawing mode over the standing game. A yellow circle is drawn on the square map in the corner"><p><b>You draw</b> “The map is round like this, with a gold edge”</p></li>
+    <li><img src="media/map2.webp" width="1100" height="760" loading="lazy" alt="The same round goes on, and the map is a circle with a gold edge"><p><b>8 s later</b> It is round. No restart, the round went on.</p></li>
   </ol>
-  <h3 class="from">Say more with one picture</h3>
+  <h3 class="from">One drawing, two changes</h3>
   <figure class="paper"><picture><source srcset="media/tools-s.webp" media="(max-width:680px)" width="900" height="763"><img src="media/tools.webp" width="1264" height="711" loading="lazy" alt="The drawing mode over the standing game, with its bar Pen, Circle, Arrow, Text, three colours and Undo. A crown is drawn above the head of the player, a red circle around his pink wings, and an arrow from the words gold crown to the crown"></picture>
     <figcaption><b>You draw</b> “He gets this gold crown, and these wings turn ice blue”</figcaption></figure>
   <div class="got"><img src="media/crown.webp" width="1040" height="780" loading="lazy" alt="The same player in the game with a gold crown and glowing ice blue wings">
     <div><p class="big"><b class="sun">54 s later</b> A crown on his head, and wings of ice.</p>
     <p>Your agent gets your picture and the same one without your marks, so it sees what you mean and what is there.</p>
-    <p>Kaplan Royal, our own 3D game, builds its bodies once, at the start. So each of these came in with a restart, on <kbd>F9</kbd>.</p>
+    <p>New body parts are built at the start of this game, so they came in with a restart (<kbd>F9</kbd>). The round map did not need one.</p>
     <p class="acts"><a class="more" href="#try">Draw on a game yourself</a><button type="button" class="link" data-film="film-draw" hidden>Watch the whole session</button></p></div></div>
   <video id="film-draw" controls muted playsinline preload="none" data-poster="media/draw.jpg" width="1120" height="696"><source src="media/draw.mp4" type="video/mp4"></video>
 </section>
 
+<section class="games band" id="games">
+  <h2>It works on games it has never seen</h2>
+  <p>Four MIT games by other people, with no plugin and no change to their code beforehand. The seconds run from Send to seeing it in the game, answered by Claude Sonnet.</p>
+  <div class="grid">{{GAMES}}</div>
+</section>
+
 <section class="band type" id="type">
   <header><kbd>F1</kbd><h2>Type it</h2><p>One line, Enter, and you play on.</p></header>
+  <ol class="story">
+    <li><img src="media/type1.webp" width="1100" height="770" loading="lazy" alt="The running game with one line at the bottom: Damage numbers huge and pink, and the button Send"><p><b>You type</b> “Damage numbers huge and pink”</p></li>
+    <li><img src="media/type2.webp" width="1100" height="770" loading="lazy" alt="The same round: a hit shows a huge pink 59 and 15"><p><b>27 s later</b> In, without a restart. The round never stopped.</p></li>
+  </ol>
   <div class="split">
-    <figure><video controls data-start="Watch three wishes go in" muted playsinline preload="none" data-poster="media/typed.jpg" width="1280" height="796" aria-label="Three typed wishes go into one round of Kaplan Royal"><source src="media/kaplan.mp4" type="video/mp4"></video>
-      <figcaption class="small">{{FILMNOTE}}</figcaption></figure>
-    <div class="goes-with"><h3>You write one line. Your agent gets much more.</h3>
-      <pre tabindex="0"><code><b>note 1</b>  "Give him big golden wings
-        like these, and they flap"
-<b>picture</b> with and without drawing
-<b>camera</b>  750.68, 1.85, -5.43
-<b>screen</b>  "Rank 1 Kills 2 18:00 ..."
+    <div><h3>You write one line. Your agent gets much more.</h3>
+      <p>It knows where you stand, what you look at and what the screen says. So “this one here” is enough.</p>
+      <p><button type="button" class="link" data-film="film-type" hidden>Watch three wishes go in</button></p></div>
+    <pre tabindex="0"><code><b>note 1</b>  "Hits throw big yellow sparks"
+<b>camera</b>  726.72, 1.79, 6.71
+<b>aims</b>    "street green 660", 40 m away
+<b>screen</b>  "Rank 1 Kills 1 19:19 ..."
 <b>keys</b>    the last ones you pressed
 <b>errors</b>  none
-<b>fps</b>     103</code></pre>
-      <p>This came with the drawn wings. So “this one here” is enough: it knows where you stand and what you see.</p></div>
+<b>fps</b>     122</code></pre>
   </div>
+  <figure id="film-type" class="wide"><video controls muted playsinline preload="none" data-poster="media/typed.jpg" width="1280" height="796" aria-label="Three typed wishes go into one round of Kaplan Royal"><source src="media/kaplan.mp4" type="video/mp4"></video>
+    <figcaption class="small">{{FILMNOTE}}</figcaption></figure>
 </section>
 
 <section class="band say" id="say">
@@ -62,8 +72,8 @@
     <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/folds.jpg" width="720" height="540" aria-label="One pink wing goes up while the other goes down"><source src="media/folds.mp4" type="video/mp4"></video><figcaption><b>You record</b> “Look how the left wing folds here”</figcaption></figure>
     <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/mended.jpg" width="720" height="540" aria-label="Both pink wings go up and down together"><source src="media/mended.mp4" type="video/mp4"></video><figcaption><b class="sun">14 s later</b> Both wings beat together, and the round never stopped.</figcaption></figure>
   </div>
-  <div class="got"><p><b>What your agent sees</b> The moment as pictures with their times: one wing up, the other down. The beat of the wings is a function, so this needed no restart.</p><div class="strip"><img src="media/clip1.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip6.jpg" alt="" width="448" height="303" loading="lazy"></div></div>
-  
+  <p class="sees"><b>What your agent sees</b> The moment as pictures with their times: one wing up, the other down. The beat of the wings is a function, so this needed no restart.</p>
+  <div class="strip"><img src="media/clip1.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip2.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip4.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip6.jpg" alt="" width="448" height="303" loading="lazy"></div>
 </section>
 
 <section class="try band" id="try">
@@ -104,21 +114,15 @@
   </div>
 </section>
 
-<section class="games band" id="games">
-  <h2>It works on games it has never seen</h2>
-  <p>Four MIT games by other people, with no plugin and no change to their code beforehand. The seconds run from Send to seeing it in the game.</p>
-  <div class="grid">{{GAMES}}</div>
-</section>
-
 <section class="play band" id="play">
   <h2>You never leave the game</h2>
   <div class="desk">
     <figure><img src="media/asks.webp" width="1120" height="700" loading="lazy" alt="In the corner of the running game the agent asks: How long should the night last? F6 1 minute, F7 3 minutes, F10 5 minutes. Below it the wishes, two of them in"><figcaption><h3>Your agent asks, you press a key</h3><p>It works on your other wishes until you answer.</p></figcaption></figure>
     <figure><img src="media/list.webp" width="1120" height="700" loading="lazy" alt="The list beside the game: one wish is ready, two are in work, one is in the game, with buttons Stop, Take back and Remove"><figcaption><h3><kbd>F8</kbd> Don’t wait, send the next one</h3><p>All your wishes are in one list. Put one first, stop one, or take one back out.</p></figcaption></figure>
   </div>
-  <div id="restart"><h3><kbd>F9</kbd> Restart, when you want</h3><p>Functions, classes, numbers, materials, lights and React components go in while you play. What is built once at the start, like a map or those wings, comes in with F9. <a href="docs/#what-goes-in-while-the-game-runs">What goes in how</a></p></div>
-  <div class="broke"><div><h3>A change that breaks the game comes out again</h3><p>The round goes on as it was. Your agent gets the error, “dust is not defined”, with its file and line, and tries again. <a href="#try">Break the small game above</a> and watch.</p></div>
-  <figure><img src="media/broke.webp" width="1200" height="732" loading="lazy" alt="Over the running game stands: That one broke the game, so it is out again. Play on."></figure></div>
+  <div class="broke"><figure><img src="media/broke.webp" width="1200" height="675" loading="lazy" alt="Over the running game stands: That one broke the game, so it is out again. Play on."></figure>
+  <div><h3>A change that crashes comes out by itself</h3><p>The round goes on. Your agent gets the error, “dust is not defined”, with its file and line, and tries again. <a href="#try">Break the small game above</a> and watch. If a change runs but is not what you meant, take it back in the list.</p>
+  <h3 id="restart"><kbd>F9</kbd> Restart, when you want</h3><p>Functions, classes, numbers, materials, lights and React components go in while you play. What is built once at the start, like a map or those wings, comes in with F9. <a href="docs/#what-goes-in-while-the-game-runs">What goes in how</a></p></div></div>
 </section>
 
 <section class="setup band" id="setup">

@@ -69,7 +69,7 @@ export function edited(find, replace) {
   return { text: now.replace(find, () => replace) };
 }
 const has = w => w.edits.every(([, b]) => now.includes(b));
-let editing = false, from = ''; // from: the code when the editor was opened
+let editing = false, from = '', draft = null, mine = null; // from: the code when the editor was opened
 function mark() { for (const b of document.querySelectorAll('[data-wish]')) { const w = WISHES.find(w => w.id === b.dataset.wish); b.disabled = editing || has(w) || !w.edits.every(([a]) => now.includes(a)) } }
 
 for (const b of document.querySelectorAll('[data-wish]')) b.addEventListener('click', async () => { const w = WISHES.find(w => w.id === b.dataset.wish), mine = document.activeElement === b; b.disabled = true; if (busy) say(`Next: ${w.text}`); while (busy) await tick(); if (has(w)) return; if (innerWidth < 1100) $('game').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); await put(w.edits.reduce((t, [a, c]) => t.replace(a, () => c), now), w.text); if (mine && document.activeElement === document.body) (b.disabled ? $('back') : b).focus({ preventScroll: true }) });
@@ -83,14 +83,14 @@ function edit(open) {
   $('back').textContent = open ? 'Leave it' : 'Take back';
   $('back').disabled = !open && !undo.length; mark();
   if (open) $('source').open = true;
-  if (open) { $('area').value = from = now; $('area').focus() } else $('edit').focus({ preventScroll: true });
+  if (open) { from = now; $('area').value = draft ?? now; draft = null; $('area').focus() } else $('edit').focus({ preventScroll: true });
 }
 $('edit').addEventListener('click', async () => {
   if (!editing) { while (busy) await tick(); return edit(true) }
   while (busy) await tick();
   const next = $('area').value.replaceAll('\r\n', '\n');
   if (from !== now) { from = now; say('The game was changed while you wrote. Press once more to put your code in place of it.', true); return }
-  if (next === now || (await put(next)).ok) edit(false); else $('area').focus(); // with a mistake in it, it stays open
+  if (next === now || (await put(next)).ok) { mine = next; edit(false) } else $('area').focus(); // with a mistake in it, it stays open
 });
 
 const blob = URL.createObjectURL(new Blob([serve(URL_, source)], { type: 'text/javascript' }));
@@ -103,7 +103,7 @@ $('pause').addEventListener('click', () => { playing = !playing; $('pause').text
 const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting });
 watch.observe($('game'));
 let last = 0, fell = -1e4, out = []; // when it last failed, and what came out for it
-(function frame(t) { requestAnimationFrame(frame); if (t - last < 15) return; last = t; if (playing && !drawing && seen && !document.hidden) try { running.step() } catch (e) { if (undo.length && !busy) { const name = names.at(-1); if (t - fell > 1500) out = []; fell = t; back().then(() => { out.push(name); say(`The game failed (${e.message}). Out again: ${out.join(', and ')}.`, true) }) } } })(0);
+(function frame(t) { requestAnimationFrame(frame); if (t - last < 15) return; last = t; if (playing && !drawing && seen && !document.hidden) try { running.step() } catch (e) { if (undo.length && !busy) { const name = names.at(-1); if (t - fell > 1500) out = []; fell = t; back().then(() => { out.push(name); if (name === 'Your change' && mine) { draft = mine; mine = null } say(`The game failed (${e.message}). Out again: ${out.join(', and ')}.${draft ? ' Open the editor and your code is still there.' : ''}`, true) }) } } })(0);
 running.step();
 document.querySelectorAll('#wishes button, #edit').forEach(b => { b.disabled = false });
 $('back').disabled = true;
@@ -140,6 +140,7 @@ function open(byKey) {
 function close() {
   if (!drawing) return;
   if (asked) written(false);
+  if (/^Draw something/.test($('said').textContent)) say('');
   drawing = false;
   for (const id of ['sheet', 'tools', 'line']) $(id).hidden = true;
   document.querySelector('.under').hidden = false;

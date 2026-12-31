@@ -62,7 +62,7 @@ ${scripts}
 
 // ---- the first page ----
 const games = JSON.parse(read('games.json')), there = f => existsSync(join(HERE, 'media', f));
-const cards = games.map(g => `<article${g.plain ? ' class="plain-card"' : ''}>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls data-start="Watch ${g.wishes.length > 1 ? `${g.wishes.length} wishes` : 'the wish'} go in" preload="none" data-poster="media/${g.id}.jpg" width="960" height="480" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
+const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls data-start="Watch ${g.wishes.length > 1 ? `${g.wishes.length} wishes` : 'the wish'} go in" preload="none" data-poster="media/${g.id}.jpg" width="960" height="480" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
 <h3><a href="${g.url}">${esc(g.name)}</a></h3><p>${esc(g.what)}</p><ul>${g.wishes.map(([w, s]) => `<li><span>${esc(w)}</span><b>${s} s</b></li>`).join('')}</ul></article>`).join('\n');
 const first = read('src/index.html').replace('{{GAMES}}', () => cards).replace('{{FILMNOTE}}', () => esc(read('film.txt').trim()));
 // a film without JavaScript: with its picture and the bar of the browser
