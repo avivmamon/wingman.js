@@ -4,7 +4,7 @@
     <h1>Change your game while you play it</h1>
     <div><p>Draw on it or type a wish. Claude Code, Cursor, VS Code, Codex or Gemini CLI changes the code, and you see it in your running game.</p>
     <div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div>
-    <p class="small">Run it in your game's folder. Free, Apache 2.0, for browser games.</p></div>
+    <p class="small">Run it in your game’s folder, then tell your agent “start wingman”. Needs Node 22 and Chrome. Free, Apache 2.0.</p></div>
   </div>
   <div class="stage">
     <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-draw.jpg" width="880" height="660" aria-label="The game stands still. A pen draws two big wings on the back of the player, then the wish is typed below"><source src="media/you-draw.mp4" type="video/mp4"></video>
@@ -12,6 +12,7 @@
     <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-get.jpg" width="880" height="660" aria-label="The same player runs down the street with big golden wings that flap"><source src="media/you-get.mp4" type="video/mp4"></video>
       <figcaption><b>69 s later</b> Your agent has built the shape you drew. It took one restart.</figcaption></figure>
   </div>
+  <p class="small own">Recorded in Kaplan Royal, our own three.js game with about 16,500 lines. Answered by Claude Sonnet. Every time is real, from Send to ready.</p>
   <nav class="keys" aria-label="What the keys do"><a href="#draw"><kbd>F2</kbd>Draw it</a><a href="#type"><kbd>F1</kbd>Type it</a><a href="#say"><kbd>F3</kbd>Say it</a><a href="#record"><kbd>F4</kbd>Record it</a><a href="#play"><kbd>F8</kbd>Your wishes</a><a href="#restart"><kbd>F9</kbd>Restart</a></nav>
 </section>
 
@@ -29,12 +30,12 @@
     <p>Your agent gets your picture and the same one without your marks, so it sees what you mean and what is there.</p>
     <p>New body parts are built at the start of this game, so they came in with a restart (<kbd>F9</kbd>). The round map did not need one.</p>
     <p class="acts"><a class="more" href="#try">Draw on a game yourself</a><button type="button" class="link" data-film="film-draw" hidden>Watch the whole session</button></p></div></div>
-  <video id="film-draw" controls muted playsinline preload="none" data-poster="media/draw.jpg" width="1120" height="696"><source src="media/draw.mp4" type="video/mp4"></video>
+  <video id="film-draw" aria-label="The whole session: golden wings are drawn, built, and turned neon pink with a second drawing" controls muted playsinline preload="none" data-poster="media/draw.jpg" width="1120" height="696"><source src="media/draw.mp4" type="video/mp4"></video>
 </section>
 
 <section class="games band" id="games">
   <h2>It works on games it has never seen</h2>
-  <p>Four MIT games by other people, with no plugin and no change to their code beforehand. The seconds run from Send to seeing it in the game, answered by Claude Sonnet.</p>
+  <p>Four MIT-licensed games by other people, with no plugin and no change to their code beforehand. Answered by Claude Sonnet.</p>
   <div class="grid">{{GAMES}}</div>
 </section>
 
@@ -61,9 +62,12 @@
 </section>
 
 <section class="band say" id="say">
-  <header><kbd>F3</kbd><h2>Say it</h2><p>Your hands stay on the game. Press F3, talk while you play, and press Enter.</p>
-  <p class="needs">For this you need a speech model on your computer, and for now you <a href="docs/#voice">set it up by hand</a>. Without one your agent gets only the sound.</p></header>
-  <figure><img src="media/say.webp" width="1200" height="659" loading="lazy" alt="Over the running game the bar says: Voice is in, Send"></figure>
+  <header><kbd>F3</kbd><h2>Say it</h2><p>Your hands stay on the game. Press F3 and talk while you play. F3 again, then Enter.</p></header>
+  <ol class="story">
+    <li><img src="media/say1.webp" width="1100" height="770" loading="lazy" alt="The round goes on under a dark violet sky. A red dot at the top counts the seconds of the recording"><p><b>You say</b> “Turn the whole sky turquoise, like on another planet”</p></li>
+    <li><img src="media/say2.webp" width="1100" height="770" loading="lazy" alt="The same street under a bright turquoise sky"><p><b>22 s later</b> Ready. One restart, and it is another planet.</p></li>
+  </ol>
+  <p class="needs">A speech model on your computer writes down what you say. For now you <a href="docs/#voice">set it up by hand</a>; without one your agent gets only the sound.</p>
 </section>
 
 <section class="band record" id="record">
@@ -142,7 +146,7 @@
   <ul id="limits" aria-label="Where it stops">
     <li><b>Browser games only.</b> No Unity, no Unreal, no WebAssembly.</li>
     <li><b>The page only.</b> A game server and web workers are not changed while you play.</li>
-    <li><b>Your computer only.</b> It puts new code into the page by design, so never put it on a server.</li>
+    <li><b>Your computer only.</b> No account, and nothing is sent to us: your notes go to your agent. It puts new code into the page by design, so never put it on a server.</li>
     <li><b>Version 0.1.</b> Played on Windows with Chrome so far. On Mac and Linux only the tests have run.</li>
   </ul>
   <p id="agents"><b>For your agent:</b> six MCP tools, and after each update it hears whether it went in and whether you can see it yet. In a browser with WebMCP it can also read what you drew on the small game above, and change that game. <a href="docs/">Documentation</a> <a href="llms.txt">llms.txt</a></p>

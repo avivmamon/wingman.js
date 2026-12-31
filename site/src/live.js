@@ -39,7 +39,7 @@ export async function put(next, name = 'Your change') {
   busy = true;
   try {
     const p = plan([{ url: URL_, before: now, after: next }], new Map([[URL_, next]]), fresh);
-    if (!p.ok) { const why = p.why.replace(`${URL_}: `, ''), message = /does not parse/.test(why) ? `That is not JavaScript: ${why.replace(/.*does not parse: /, '')}` : `This one only counts when the game starts again. In your own game that is F9; the game on this page has no restart.`; say(message, true); return { ok: false, message } }
+    if (!p.ok) { const why = p.why.replace(`${URL_}: `, ''), message = /does not parse/.test(why) ? `That is not JavaScript: ${why.replace(/.*does not parse: /, '').replace(/ ?\((\d+):\d+\)/, ' in line $1')}` : `This one only counts when the game starts again. In your own game that is F9; the game on this page has no restart.`; say(message, true); return { ok: false, message } }
     const kept = running.state();
     const going = window.__wingman.put(p.steps, 700);
     let broke = null;
@@ -90,7 +90,10 @@ $('edit').addEventListener('click', async () => {
   while (busy) await tick();
   const next = $('area').value.replaceAll('\r\n', '\n');
   if (from !== now) { from = now; say('The game was changed while you wrote. Press once more to put your code in place of it.', true); return }
-  if (next === now || (await put(next)).ok) { mine = next; edit(false) } else $('area').focus(); // with a mistake in it, it stays open
+  if (next === now || (await put(next)).ok) { mine = next; return edit(false) }
+  $('area').focus(); // with a mistake in it, it stays open, at the line of the mistake
+  const n = +(/^That is not JavaScript.* in line (\d+)/.exec($('said').textContent)?.[1] ?? 0), lines = next.split('\n');
+  if (n && n <= lines.length) { const at = lines.slice(0, n - 1).join('\n').length + (n > 1); $('area').setSelectionRange(at, at + lines[n - 1].length); $('area').scrollTop = Math.max(0, (n - 3) * parseFloat(getComputedStyle($('area')).lineHeight)) }
 });
 
 const blob = URL.createObjectURL(new Blob([serve(URL_, source)], { type: 'text/javascript' }));
@@ -110,7 +113,8 @@ $('back').disabled = true;
 document.documentElement.dataset.live = '1';
 
 // ---- drawing on the game ----
-let drawing = false, asked = null, after = 'words';
+const added = m => { const n = sheet.marks.length; Sheet.prototype.add.call(sheet, m); if (sheet.cross && sheet.marks.length > n) say(`${m.tool === 'pen' ? 'Line' : m.tool[0].toUpperCase() + m.tool.slice(1)} added. Tab goes to your wish.`) };
+let drawing = false, asked = null, after = 'words', unsent = null; // unsent: what was drawn and written when the drawing was left without Send
 const sheet = new Sheet($('sheet'), (x, y, done) => {
   if (asked) written(true); // a click elsewhere keeps the words before
   const box = $('sheet').getBoundingClientRect(), i = $('mark');
@@ -119,6 +123,7 @@ const sheet = new Sheet($('sheet'), (x, y, done) => {
   i.style.left = `${Math.min(x - box.left, box.width - 150)}px`; i.style.top = `${y - box.top - 22}px`;
   setTimeout(() => i.focus());
 });
+sheet.add = added;
 const written = keep => { const done = asked, text = $('mark').value; asked = null; $('mark').hidden = true; if (keep) done?.(text) };
 $('mark').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); written(true); $(after).focus() } else if (e.key === 'Escape') { e.stopPropagation(); written(false); $(after).focus() } });
 $('mark').addEventListener('blur', () => asked && written(true));
@@ -132,14 +137,17 @@ function open(byKey) {
   $('hint').hidden = true;
   for (const id of ['sheet', 'tools', 'line']) $(id).hidden = false;
   document.querySelector('.under').hidden = true;
-  sheet.show(still); $('words').value = ''; $('words').placeholder = 'A boss here';
+  sheet.show(still); $('words').value = unsent?.words ?? '';
+  if (unsent) { sheet.marks = unsent.marks.map(m => ({ ...m, points: m.points.map(([x, y]) => [x * still.width / unsent.width, y * still.width / unsent.width]) })); sheet.paint(); unsent = null } $('words').placeholder = 'A boss here';
   document.querySelector('.screen').scrollIntoView({ block: 'nearest' }); // with Send in view
+  if (byKey) say('The arrow keys move the cross, Space starts a mark and ends it, Tab goes to your wish.')
   if (byKey) $('sheet').focus({ preventScroll: true });
   else if (matchMedia('(pointer: fine)').matches) $('words').focus({ preventScroll: true }); // on a phone the keyboard would cover the game
 }
-function close() {
+function close(sent) {
   if (!drawing) return;
   if (asked) written(false);
+  if (!sent && (sheet.marks.length || $('words').value.trim())) { unsent = { marks: sheet.marks, words: $('words').value, width: sheet.base.width }; say('Not sent. Open the drawing again and it is still there.') }
   if (/^Draw something/.test($('said').textContent)) say('');
   drawing = false;
   for (const id of ['sheet', 'tools', 'line']) $(id).hidden = true;
@@ -153,7 +161,7 @@ for (const b of colours) b.addEventListener('click', () => { sheet.colour = COLO
 $('unmark').addEventListener('click', () => sheet.undo());
 $('pen').addEventListener('click', e => open(!e.detail)); // no detail: pressed with a key
 $('hint').addEventListener('click', e => open(!e.detail)); $('hint').hidden = false;
-$('cancel').addEventListener('click', close);
+$('cancel').addEventListener('click', () => close());
 let told = null;
 /** What the player has drawn and written last, for an agent that reads this page. */
 export const note = () => told ?? { note: null, message: 'The player has sent nothing yet. They press "Draw on it" under the game, draw, write a wish and press Send.' };
@@ -214,7 +222,7 @@ $('line').addEventListener('submit', e => {
   $('note-pic').src = $('sheet').toDataURL('image/jpeg', 0.9);
   $('note-text').textContent = `note 1, task 1: ${words ? `"${words}"` : '(no words)'}\n[picture with ${marks.length} mark${marks.length === 1 ? '' : 's'}]\nstate: ${JSON.stringify(state)}`;
   $('note').hidden = false;
-  close();
+  close(true);
   boss(drawn).then(() => { $('see').hidden = false });
   $('game').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); // the boss first
 });

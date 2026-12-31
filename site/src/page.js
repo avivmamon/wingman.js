@@ -1,6 +1,6 @@
 // The small things of the first page: copy buttons, films that play only while they are seen, the agent's command.
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+for (const b of document.querySelectorAll('[data-copy]')) b.ariaLive = 'polite', b.addEventListener('click', async () => {
   const from = document.getElementById(b.dataset.copy);
   try { await navigator.clipboard.writeText(from.textContent); b.textContent = 'Copied' } catch { getSelection().selectAllChildren(from) }
   setTimeout(() => { b.textContent = 'Copy' }, 1600);

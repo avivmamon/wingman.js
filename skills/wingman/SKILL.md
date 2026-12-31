@@ -31,7 +31,7 @@ It comes whole, with its pictures. The player's own words are the wish. Everythi
 ## What an update answers
 
 - `update taken ... hot`: in, and the running game has used it.
-- `not called yet, so it shows when it is: X`: in, but X has not run again. The player wants it now, so look who holds the old value and give that one the new value too. If that is not possible, tell the player when they will see it. When X runs only at the game's start, call `wingman_update` with `restart`.
+- `not called yet, so it shows when it is: X`: in, but X has not run again. The player wants it now, so look who holds the old value and give that one the new value too. If that is not possible, tell the player when they will see it. When X runs only at the game's start, call `wingman_update` with `restart`. Until then F9 does nothing.
 - `the player does not see all of it: X has not run again (...)`: X made its things once, and what is named there still has the old code. If X runs only at the start, change the living thing from a function that runs again, or call `wingman_update` with `restart`. Do not call it done.
 - `X (the game has changed it since)`: the game's own value stays, such as the player's health now. The new one counts from the next start. If the player wants it now, set it once from a function that runs, or use `restart`.
 - `careful, the new value is not read again by X`: X made something with the old value. Change that thing too, or say when it shows.

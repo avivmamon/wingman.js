@@ -64,8 +64,7 @@ export class Sheet {
     this.tool = 'pen'; this.colour = COLOURS.yellow;
     canvas.addEventListener('pointerdown', e => this.down(e));
     canvas.addEventListener('pointermove', e => this.move(e));
-    canvas.addEventListener('pointerup', () => this.up());
-    canvas.addEventListener('pointercancel', () => this.up());
+    for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, e => { if (e.pointerId === this.finger) this.up() });
     // without a mouse: the arrow keys move a cross, Space starts a mark and ends it
     canvas.addEventListener('keydown', e => this.key(e));
     canvas.addEventListener('blur', () => { if (this.cross) { this.up(); this.cross = null; this.paint() } });
@@ -78,15 +77,15 @@ export class Sheet {
   clear() { this.base = null; this.marks = []; this.now = null; this.canvas.width = this.canvas.height = 1 }
   at(e) { return toPicture(e.clientX, e.clientY, this.canvas.getBoundingClientRect(), this.base.width, this.base.height) }
   down(e) {
-    if (!this.base || e.button !== 0) return;
+    if (!this.base || e.button !== 0 || this.now) return; // a second finger or the palm draws nothing
     e.preventDefault();
     const p = this.at(e), m = { tool: this.tool, colour: this.colour, points: [p], text: '' };
     if (this.tool === 'text') return this.askText(e.clientX, e.clientY, text => this.add({ ...m, text }));
-    this.canvas.setPointerCapture(e.pointerId);
+    this.finger = e.pointerId; this.canvas.setPointerCapture(e.pointerId);
     this.now = m;
   }
   move(e) {
-    if (!this.now) return;
+    if (!this.now || e.pointerId !== this.finger) return;
     if (this.now.tool === 'pen') this.now.points.push(this.at(e)); else this.now.points[1] = this.at(e);
     this.paint();
   }
