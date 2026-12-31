@@ -1,8 +1,9 @@
 <main>
 <section class="top band">
   <div class="lead">
-    <h1>Change your game while you play it</h1>
-    <div><p>For browser games: three.js, React Three Fiber, canvas or plain HTML. Draw on your game or type a wish. Claude Code, Cursor, VS Code, Codex or Gemini CLI changes the code, and you see it in the running game.</p>
+    <div class="head"><h1>Change your game while you play it</h1>
+    <p>For browser games. Draw or type a wish, your coding agent changes the code, and you see it in the running game.</p></div>
+    <div><p>three.js, React Three Fiber, canvas or plain HTML. With Claude Code, Cursor, VS Code, Codex or Gemini CLI.</p>
     <div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div>
     <p class="small">Run it in your game’s folder, then tell your agent “start wingman”. Needs Node 22 and Chrome. Free, Apache 2.0.</p></div>
   </div>
@@ -47,7 +48,7 @@
   </ol>
   <div class="split">
     <div><h3>You write one line. Your agent gets much more.</h3>
-      <p>It knows where you stand, what you look at and what the screen says. So “this one here” is enough.</p>
+      <p>This is from another wish. It knows where you stand, what you look at and what the screen says. So “this one here” is enough.</p>
       <p><button type="button" class="link" data-film="film-type" hidden>Watch three wishes go in</button></p></div>
     <pre tabindex="0"><code><b>note 1</b>  "Hits throw big yellow sparks"
 <b>camera</b>  726.72, 1.79, 6.71
@@ -62,12 +63,12 @@
 </section>
 
 <section class="band say" id="say">
-  <header><kbd>F3</kbd><h2>Say it</h2><p>Your hands stay on the game. Press F3 and talk while you play. F3 again, then Enter.</p></header>
+  <header><kbd>F3</kbd><h2>Say it</h2><p>Your hands stay on the game. Press F3 and talk while you play. F3 again, then Enter. It needs a speech model that you set up by hand.</p></header>
   <ol class="story">
     <li><img src="media/say1.webp" width="1100" height="770" loading="lazy" alt="The round goes on under a dark violet sky. A red dot at the top counts the seconds of the recording"><p><b>You say</b> “Turn the whole sky turquoise, like on another planet”</p></li>
     <li><img src="media/say2.webp" width="1100" height="770" loading="lazy" alt="The same round under a bright turquoise sky"><p><b>36 s later</b> Ready. One restart, and it is another planet.</p></li>
   </ol>
-  <p class="needs">A speech model on your computer writes down what you say. For now you <a href="docs/#voice">set it up by hand</a>; without one your agent gets only the sound.</p>
+  <p class="needs">The speech model runs on your computer. <a href="docs/#voice">How to set it up</a>. Without one your agent gets only the sound.</p>
 </section>
 
 <section class="band record" id="record">
@@ -81,7 +82,7 @@
 </section>
 
 <section class="try band" id="try">
-  <header><h2>Now you: draw on this game</h2><p>The drawing mode and the engine are real. No agent is connected here, so circle a place and a ready-made boss comes out there.</p></header>
+  <header><h2>Now you: draw on this game</h2><p>Circle a place, and a boss comes out there. The drawing and the change to the running code are real. Only the answer is ready-made, because no agent is connected here.</p></header>
   <noscript><style>[data-poster],[data-copy],.cabinet,.pick,#clock{display:none!important}</style><p><b>This game needs JavaScript.</b> The films above and below play without it.</p></noscript>
   <div class="cabinet">
     <div class="screen">
@@ -120,6 +121,7 @@
 
 <section class="play band" id="play">
   <h2>You never leave the game</h2>
+  <p>Hot reload shows the changes you make in an editor. Here you stay in the round, your agent sees what you see, and a change that crashes comes out again.</p>
   <div class="desk">
     <figure><img src="media/asks.webp" width="1120" height="700" loading="lazy" alt="In the corner of the running game the agent asks: How long should the night last? F6 1 minute, F7 3 minutes, F10 5 minutes. Below it the wishes, two of them in"><figcaption><h3>Your agent asks, you press a key</h3><p>It works on your other wishes until you answer.</p></figcaption></figure>
     <figure><img src="media/list.webp" width="1120" height="700" loading="lazy" alt="The list beside the game: one wish is ready, two are in work, one is in the game, with buttons Stop, Take back and Remove"><figcaption><h3><kbd>F8</kbd> Don’t wait, send the next one</h3><p>All your wishes are in one list. Put one first, stop one, or take one back out.</p></figcaption></figure>
@@ -135,7 +137,7 @@
     <li><h3>Tell your agent about it, once</h3>
       <div class="pick" role="radiogroup" aria-label="Your coding agent"><label><input type="radio" name="agent" value="claude" checked>Claude Code</label><label><input type="radio" name="agent" value="cursor">Cursor</label><label><input type="radio" name="agent" value="vscode">VS Code</label><label><input type="radio" name="agent" value="codex">Codex</label><label><input type="radio" name="agent" value="gemini">Gemini CLI</label></div>
       <div class="cmd"><code id="cmd2">npx github:avivmamon/wingman.js setup claude</code><button type="button" data-copy="cmd2">Copy</button></div>
-      <p class="small" id="does">Run it in your game's folder. <span id="adds">It adds Wingman to the settings of that agent for this folder, and a skill file.</span> Your game's code is not touched. You need Node 22 and Chrome. Wingman is free; your agent costs what it always does.</p></li>
+      <p class="small" id="does">Run it in your game's folder. <span id="adds">It adds Wingman to the settings of that agent for this folder, and a skill file.</span> Setup does not touch your game's code. Your wishes do: they are your agent's changes to your own files, so you can read them as a diff and keep them in git. You need Node 22 and Chrome. Wingman is free; your agent costs what it always does.</p></li>
     <li><h3>Say “start wingman” to it</h3><p>Start your agent in that folder and allow the server. It finds your game through its <code>dev</code> script or its <code>index.html</code>, and gives you an address.</p></li>
     <li><h3>Open it in Chrome and play</h3><p>Press F2 and draw your first wish.</p></li>
   </ol>

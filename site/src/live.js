@@ -45,7 +45,7 @@ export async function put(next, name = 'Your change') {
     let broke = null;
     try { running.step() } catch (e) { broke = e }
     const r = await going;
-    if (r.missed.length) { const why = r.missed.join('; '), message = /module specifier/.test(why) ? 'The code of this small game cannot import anything. In your own game it can.' : why; say(message, true); return { ok: false, message } }
+    if (r.missed.length) { const why = r.missed.join('; ').replaceAll(`${URL_}: `, ''), message = /module specifier/.test(why) ? 'The code of this small game cannot import anything. In your own game it can.' : why; say(message, true); return { ok: false, message } }
     undo.push(now); names.push(name); fresh = p.fresh; show(now, next); now = next;
     if (broke) { busy = false; out = [name]; fell = performance.now(); await back(); const message = `The game failed with it (${broke.message}), so it came out again.`; say(message, true); return { ok: false, message } }
     const own = r.later.filter(l => l.includes('has changed it since')).map(l => l.split(' ')[1]);
@@ -140,7 +140,7 @@ function open(byKey) {
   sheet.show(still); $('words').value = unsent?.words ?? '';
   if (unsent) { sheet.marks = unsent.marks.map(m => ({ ...m, points: m.points.map(([x, y]) => [x * still.width / unsent.width, y * still.width / unsent.width]) })); sheet.paint(); unsent = null } $('words').placeholder = 'A boss here';
   document.querySelector('.screen').scrollIntoView({ block: 'nearest' }); // with Send in view
-  if ($('said').classList.contains('bad')) say('');
+  if ($('said').classList.contains('bad') || /^Not sent/.test($('said').textContent)) say('');
   if (byKey) say('The arrow keys move the cross, Space starts a mark and ends it, Tab goes to your wish.')
   if (byKey) $('sheet').focus({ preventScroll: true });
   else if (matchMedia('(pointer: fine)').matches) $('words').focus({ preventScroll: true }); // on a phone the keyboard would cover the game
@@ -148,7 +148,7 @@ function open(byKey) {
 function close(sent) {
   if (!drawing) return;
   if (asked) written(false);
-  if (!sent && (sheet.marks.length || $('words').value.trim())) { unsent = { marks: sheet.marks, words: $('words').value, width: sheet.base.width }; say('Not sent. Open the drawing again and it is still there.') }
+  if (!sent && (sheet.marks.length || $('words').value.trim())) { unsent = { marks: sheet.marks, words: $('words').value, width: sheet.base.width }; say('Not sent. Open the drawing again and it is still there.'); $('said').scrollIntoView({ block: 'nearest' }) }
   if (/^Draw something/.test($('said').textContent)) say('');
   drawing = false;
   for (const id of ['sheet', 'tools', 'line']) $(id).hidden = true;
@@ -160,6 +160,7 @@ const tools = [...document.querySelectorAll('[data-tool]')], colours = [...docum
 for (const b of tools) b.addEventListener('click', () => { sheet.tool = b.dataset.tool; press(tools, b) });
 for (const b of colours) b.addEventListener('click', () => { sheet.colour = COLOURS[b.dataset.colour]; press(colours, b) });
 $('unmark').addEventListener('click', () => sheet.undo());
+for (const [id, kind] of [['sheet', 'pointerup'], ['words', 'input']]) $(id).addEventListener(kind, () => { if (/^Draw something/.test($('said').textContent)) { say(''); $('words').placeholder = 'A boss here' } });
 $('pen').addEventListener('click', e => open(!e.detail)); // no detail: pressed with a key
 $('hint').addEventListener('click', e => open(!e.detail)); $('hint').hidden = false;
 $('cancel').addEventListener('click', () => close());
@@ -216,7 +217,7 @@ $('line').addEventListener('submit', e => {
   if (asked) written(true);
   const k = 640 / sheet.base.width, drawn = sheet.marks.map(m => ({ ...m, points: m.points.map(p => p.map(v => v * k)) })); // in the game's own measure
   const words = $('words').value.trim(), marks = drawn.map(m => ({ tool: m.tool, colour: Object.keys(COLOURS).find(c => COLOURS[c] === m.colour), ...m.text && { text: m.text }, from: m.points[0].map(Math.round), to: m.points.at(-1).map(Math.round) }));
-  if (!words && !marks.length) { $('words').placeholder = 'Draw something or write a wish first'; say('Draw something or write a wish first.'); $('words').focus(); return }
+  if (!words && !marks.length) { $('words').placeholder = 'Draw or write first'; say('Draw something or write a wish first.'); $('words').focus(); return }
   sheet.cross = null; sheet.paint();
   const state = running.state();
   told = { note: words, marks, state, picture: [640, 400] };
