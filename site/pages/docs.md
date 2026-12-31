@@ -108,4 +108,4 @@ It is for development on one computer. It listens on 127.0.0.1, takes only a gam
 - Browser games in JavaScript or TypeScript only. No WebAssembly, no workers
 - What was built once keeps its old look until it is built again
 - Only the page changes. A game server is not touched
-- Played on Windows with Chrome so far. On Linux the tests pass and it starts; nobody has played there yet. The Mac has not been tried
+- Played on Windows with Chrome so far. On Mac and Linux the tests pass; nobody has played there yet

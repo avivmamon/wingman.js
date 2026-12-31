@@ -2,19 +2,25 @@
 <section class="top band">
   <div class="lead">
     <h1>Change your game while you play it</h1>
-    <div><p>Draw on it, type a wish or say it. Your coding agent edits the code, and the change comes to you in the game.</p>
-    <div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div>
-    <p class="small">Free and open source, for browser games. Run it in your game's folder, then tell your agent “start wingman”.</p></div>
+    <p>Draw on it, type a wish or say it. Claude Code, Cursor, VS Code, Codex or Gemini CLI edits the code, and the change shows up in your running game.</p>
+    <div><div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div>
+    <p class="small">Free and open source, for browser games.</p></div>
   </div>
-  <figure class="stage"><video id="hero" data-loop controls muted loop playsinline preload="metadata" poster="media/hero.jpg" width="1280" height="720" aria-label="A player freezes a street battle game, draws two wings on the hero with a pen, and a minute later the hero has big golden wings that flap"><source src="media/hero.mp4" type="video/mp4"></video>
+  <figure class="stage"><video id="hero" data-loop controls muted loop playsinline preload="metadata" poster="media/hero.jpg" width="1280" height="720" aria-label="A hero with big golden wings runs through a street battle. A minute before, the player freezes a street battle game, draws two wings on the hero with a pen, and a minute later the hero has big golden wings that flap"><source src="media/hero-s.mp4" media="(max-width:680px)" type="video/mp4"><source src="media/hero.mp4" type="video/mp4"></video>
     <figcaption><span id="cue">Draw wings, and a minute later you wear them</span><b id="clock"></b></figcaption></figure>
   <nav class="keys" aria-label="What the keys do"><a href="#draw"><kbd>F2</kbd>Draw it</a><a href="#type"><kbd>F1</kbd>Type it</a><a href="#say"><kbd>F3</kbd>Say it</a><a href="#record"><kbd>F4</kbd>Record it</a><a href="#play"><kbd>F8</kbd>Your wishes</a><a href="#restart"><kbd>F9</kbd>Restart</a></nav>
 </section>
 
 <section class="band draw" id="draw">
   <header><kbd>F2</kbd><h2>Draw it</h2><p>The game stands still and becomes your paper. Take the pen, a circle, an arrow or text, and show what you mean.</p></header>
-  <figure class="paper"><img src="media/tools.webp" width="1280" height="720" loading="lazy" alt="The drawing mode over the standing game: a crown drawn with the pen on the head of the player, a red circle around a burnt car, an arrow, the words a gold crown, and below them the wish: He gets this crown, and that wreck blows up when I shoot it">
-    <figcaption><b class="p1">Pen</b><b class="p2">Circle</b><b class="p3">Arrow</b><b class="p4">Text</b><span>Your agent gets this picture, and the same one without your marks.</span></figcaption></figure>
+  <div class="paper">
+    <figure><picture><source srcset="media/tools-s.webp" media="(max-width:680px)" width="900" height="675"><img src="media/tools.webp" width="1264" height="711" loading="lazy" alt="The drawing mode over the standing game, with its bar Pen, Circle, Arrow, Text, three colours and Undo. A crown is drawn above the head of the player, a red circle around his pink wings, and an arrow from the words gold crown to the crown"></picture>
+      <figcaption><b>You draw</b> “He gets this gold crown, and these wings turn ice blue”</figcaption></figure>
+    <figure><img src="media/crown.webp" width="720" height="900" loading="lazy" alt="The same player in the game with a gold crown and glowing ice blue wings">
+      <figcaption><b class="sun">54 s later</b> Both, after one restart.</figcaption></figure>
+  </div>
+  <p class="sees">Your agent gets this picture and the same one without your marks, so it sees what you mean and what is there.</p>
+  <h3 class="from">Those wings began as two lines</h3>
   <ol class="story">
     <li><img src="media/draw1.webp" width="1100" height="880" loading="lazy" alt="The drawing mode: a bar with Pen, Circle, Arrow, Text, three colours and Undo, two wings sketched on the back of the player, and the wish typed below"><p><b>You draw</b> “Give him big golden wings like these, and they flap”</p></li>
     <li><img src="media/wings1.webp" width="1100" height="880" loading="lazy" alt="The player in the game with big golden feathered wings"><p><b>60 s later</b> Built, and in with one restart.</p></li>
@@ -23,7 +29,7 @@
   </ol>
   <p class="acts"><a class="more" href="#try">Draw on a game yourself</a><button type="button" class="link" data-film="film-draw" hidden>Watch the whole session</button></p>
   <video id="film-draw" controls muted playsinline preload="none" data-poster="media/draw.jpg" width="1120" height="696"><source src="media/draw.mp4" type="video/mp4"></video>
-  <p class="small">Kaplan Royal, a 3D battle royale, answered by Claude Sonnet. The game builds a body once, at its start; that is why wings need a restart. Filmed in two rounds.</p>
+  <p class="small">Kaplan Royal, our own 3D battle royale, answered by Claude Sonnet. It builds bodies once, at the start, so wings need a restart.</p>
 </section>
 
 <section class="try band" id="try">
@@ -42,7 +48,7 @@
         <button type="button" data-tool="pen" aria-pressed="true">Pen</button><button type="button" data-tool="circle" aria-pressed="false">Circle</button><button type="button" data-tool="arrow" aria-pressed="false">Arrow</button><button type="button" data-tool="text" aria-pressed="false">Text</button>
         <span><button type="button" class="dot" data-colour="yellow" aria-label="Yellow" aria-pressed="true"></button><button type="button" class="dot" data-colour="red" aria-label="Red" aria-pressed="false"></button><button type="button" class="dot" data-colour="white" aria-label="White" aria-pressed="false"></button><button type="button" id="unmark">Undo</button></span>
       </div>
-      <form id="line" autocomplete="off" hidden><label class="hidden" for="words">What should change?</label><input id="words" type="text" maxlength="200" placeholder="Circle a place: a boss here"><button type="submit">Send</button><button type="button" id="cancel" aria-label="Close the drawing">X</button></form>
+      <form id="line" autocomplete="off" hidden><label class="hidden" for="words">What should change?</label><input id="words" type="text" maxlength="200" placeholder="A boss here"><button type="submit">Send</button><button type="button" id="cancel" aria-label="Close the drawing">X</button></form>
       <div class="row under"><button type="button" id="pen" class="go" disabled><kbd>F2</kbd> Draw on it</button><button type="button" id="pause">Pause</button></div>
     </div>
     <div class="side">
@@ -69,7 +75,7 @@
   <div class="split">
     <figure><video controls data-start="Watch three wishes go in" muted playsinline preload="none" data-poster="media/typed.jpg" width="1280" height="796" aria-label="Three typed wishes go into one round of Kaplan Royal"><source src="media/kaplan.mp4" type="video/mp4"></video>
       <figcaption class="small">{{FILMNOTE}}</figcaption></figure>
-    <div class="goes-with"><h3>You say one line. Your agent gets much more.</h3>
+    <div class="goes-with"><h3>You write one line. Your agent gets much more.</h3>
       <pre tabindex="0"><code><b>note 1</b>  "Give him big golden wings
         like these, and they flap"
 <b>picture</b> with and without drawing
@@ -83,9 +89,9 @@
 </section>
 
 <section class="band say" id="say">
-  <header><kbd>F3</kbd><h2>Say it</h2><p>Press F3, talk while you play, press Enter.</p>
-  <div class="needs"><p><b>For words your agent can read, you need a speech model on your computer.</b> You <a href="docs/#voice">set it up yourself</a>, by hand for now. Your voice never leaves the machine.</p><p>Without one the recording is saved with your note, and most agents cannot listen to it.</p></div></header>
-  <figure><img src="media/say.webp" width="1280" height="720" loading="lazy" alt="The game goes on while the bar at the bottom shows that the voice is being recorded"></figure>
+  <header><kbd>F3</kbd><h2>Say it</h2><p>Your hands stay on the game. Press F3, talk while you play, and press Enter.</p>
+  <p class="needs">Your agent reads your words through a speech model on your computer, which you <a href="docs/#voice">set up yourself</a> for now. Without it, most agents cannot use the recording.</p></header>
+  <figure><img src="media/say.webp" width="1200" height="659" loading="lazy" alt="Over the running game the bar says: Voice is in, Send"></figure>
 </section>
 
 <section class="band record" id="record">
@@ -94,8 +100,14 @@
     <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/folds.jpg" width="720" height="540" aria-label="One pink wing goes up while the other goes down"><source src="media/folds.mp4" type="video/mp4"></video><figcaption><b>You record</b> “Look how the left wing folds here”</figcaption></figure>
     <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/mended.jpg" width="720" height="540" aria-label="Both pink wings go up and down together"><source src="media/mended.mp4" type="video/mp4"></video><figcaption><b class="sun">14 s later</b> Both wings beat together, and the round never stopped.</figcaption></figure>
   </div>
-  <div class="got"><p><b>What your agent sees</b> The moment as pictures with their times. It found that one wing went up while the other went down.</p><div class="strip"><img src="media/clip1.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip2.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip4.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip6.jpg" alt="" width="448" height="303" loading="lazy"></div></div>
-  <p class="small">Both films are at 0.6 of their speed. The beat of the wings is a function, so this went in without a restart.</p>
+  <div class="got"><p><b>What your agent sees</b> The moment as pictures with their times. It found that one wing went up while the other went down.</p><div class="strip"><img src="media/clip1.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip6.jpg" alt="" width="448" height="303" loading="lazy"></div></div>
+  <p class="small">No restart here: the beat of the wings is a function. Films at 0.6 of their speed.</p>
+</section>
+
+<section class="games band" id="games">
+  <h2>It works on games it has never seen</h2>
+  <p>Four MIT games by other people. No plugin, no config, no change to their code beforehand. The seconds run from Send to seeing it in the game, answered by Claude Sonnet.</p>
+  <div class="grid">{{GAMES}}</div>
 </section>
 
 <section class="play band" id="play">
@@ -108,14 +120,8 @@
       <li id="restart"><h3><kbd>F9</kbd> Restart, when you want</h3><p>Functions, classes, numbers, materials, lights and React components go in while you play. What is built once at the start, like a map or those wings, comes in with F9. <a href="docs/#what-goes-in-while-the-game-runs">What goes in how</a></p></li>
     </ul>
   </div>
-  <div class="broke"><div><h3>A change that breaks the game comes out again</h3><p>The round goes on as it was. Your agent gets the error with its line and tries again. <a href="#try">Break the small game above</a> and watch.</p></div>
-  <figure><img src="media/broke.webp" width="1280" height="720" loading="lazy" alt="In the running game stands: That one broke the game, so it is out again. Play on."></figure></div>
-</section>
-
-<section class="games band" id="games">
-  <h2>It works on games it has never seen</h2>
-  <p>Four MIT games by other people. No plugin, no config, no change to their code beforehand. The seconds run from Send to seeing it in the game, answered by Claude Sonnet.</p>
-  <div class="grid">{{GAMES}}</div>
+  <div class="broke"><div><h3>A change that breaks the game comes out again</h3><p>The round goes on as it was. Your agent gets the error, “dust is not defined”, with its file and line, and tries again. <a href="#try">Break the small game above</a> and watch.</p></div>
+  <figure><img src="media/broke.webp" width="1200" height="732" loading="lazy" alt="Over the running game stands: That one broke the game, so it is out again. Play on."></figure></div>
 </section>
 
 <section class="setup band" id="setup">
@@ -131,6 +137,9 @@
 </section>
 
 <section class="fine band">
+  <div id="agents"><h2>For your agent</h2>
+  <p>Six MCP tools, and a usual wish takes three calls. After each update your agent hears whether it went in, and whether you can see it yet. In a browser with WebMCP it can also read what you drew on the small game above, and change it.</p>
+  <p><a class="more" href="docs/">Read the documentation</a> <a href="llms.txt">llms.txt</a></p></div>
   <div id="limits"><h2>Where it stops</h2>
   <ul>
     <li><b>Browser games only.</b> No Unity, no Unreal, no WebAssembly.</li>
@@ -138,9 +147,6 @@
     <li><b>Your computer only.</b> It puts new code into the page by design, so never put it on a server.</li>
     <li><b>Version 0.1.</b> Played on Windows with Chrome so far. On Mac and Linux only the tests have run.</li>
   </ul></div>
-  <div id="agents"><h2>For your agent</h2>
-  <p>Six MCP tools, and a usual wish takes three calls. After each update your agent hears whether it went in, and whether you can see it yet. In a browser with WebMCP it can also read what you drew on the small game above, and change it.</p>
-  <p><a class="more" href="docs/">Read the documentation</a> <a href="llms.txt">llms.txt</a></p></div>
 </section>
 
 <section class="last band">

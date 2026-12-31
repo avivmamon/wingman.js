@@ -146,7 +146,7 @@ window.wingmanGame = {
 - JavaScript and TypeScript games in the browser. No Unity, Unreal, Godot or WebAssembly.
 - What was built once keeps its old look until it is built again.
 - Only the page changes. A game server is not touched.
-- Version 0.1. Played on Windows with Chrome. On Linux the tests pass and it starts; nobody has played there yet. The Mac has not been tried.
+- Version 0.1. Played on Windows with Chrome so far. On Mac and Linux the tests pass; nobody has played there yet.
 
 ## Contributing
 

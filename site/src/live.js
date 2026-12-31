@@ -69,25 +69,27 @@ export function edited(find, replace) {
   return { text: now.replace(find, () => replace) };
 }
 const has = w => w.edits.every(([, b]) => now.includes(b));
-let editing = false;
+let editing = false, from = ''; // from: the code when the editor was opened
 function mark() { for (const b of document.querySelectorAll('[data-wish]')) { const w = WISHES.find(w => w.id === b.dataset.wish); b.disabled = editing || has(w) || !w.edits.every(([a]) => now.includes(a)) } }
 
-for (const b of document.querySelectorAll('[data-wish]')) b.addEventListener('click', async () => { const w = WISHES.find(w => w.id === b.dataset.wish); b.disabled = true; if (busy) say(`Next: ${w.text}`); while (busy) await tick(); if (has(w)) return; await put(w.edits.reduce((t, [a, c]) => t.replace(a, () => c), now), w.text); if (b.disabled) $('back').focus({ preventScroll: true }) });
+for (const b of document.querySelectorAll('[data-wish]')) b.addEventListener('click', async () => { const w = WISHES.find(w => w.id === b.dataset.wish), mine = document.activeElement === b; b.disabled = true; if (busy) say(`Next: ${w.text}`); while (busy) await tick(); if (has(w)) return; await put(w.edits.reduce((t, [a, c]) => t.replace(a, () => c), now), w.text); if (mine && document.activeElement === document.body) (b.disabled ? $('back') : b).focus({ preventScroll: true }) });
 $('back').addEventListener('click', async () => { if (editing) return edit(false); while (busy) await tick(); await back(); if ($('back').disabled) $('edit').focus({ preventScroll: true }) });
 /** Opens or closes the editor. The other changes wait as long as it is open. */
 function edit(open) {
-  editing = open;
+  editing = open; $('pen').disabled = open;
+  if (open && drawing) close();
   $('area').hidden = !open; $('code').hidden = open;
   $('edit').textContent = open ? 'Put it into the game' : 'Edit the code yourself';
   $('back').textContent = open ? 'Leave it' : 'Take back';
   $('back').disabled = !open && !undo.length; mark();
   if (open) $('source').open = true;
-  if (open) { $('area').value = now; $('area').focus() } else $('edit').focus({ preventScroll: true });
+  if (open) { $('area').value = from = now; $('area').focus() } else $('edit').focus({ preventScroll: true });
 }
 $('edit').addEventListener('click', async () => {
-  if (!editing) return edit(true);
+  if (!editing) { while (busy) await tick(); return edit(true) }
   while (busy) await tick();
   const next = $('area').value.replaceAll('\r\n', '\n');
+  if (from !== now) { from = now; say('The game was changed while you wrote. Press once more to put your code in place of it.', true); return }
   if (next === now || (await put(next)).ok) edit(false); else $('area').focus(); // with a mistake in it, it stays open
 });
 
@@ -121,8 +123,8 @@ const written = keep => { const done = asked, text = $('mark').value; asked = nu
 $('mark').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); written(true); $(after).focus() } else if (e.key === 'Escape') { e.stopPropagation(); written(false); $(after).focus() } });
 $('mark').addEventListener('blur', () => asked && written(true));
 
-function open() {
-  if (drawing) return;
+function open(byKey) {
+  if (drawing || editing) return;
   drawing = true;
   const still = document.createElement('canvas');
   still.width = $('game').clientWidth < 600 ? 640 : 1280; still.height = still.width * 5 / 8; // on a phone words in a big picture would be tiny
@@ -130,9 +132,10 @@ function open() {
   $('hint').hidden = true;
   for (const id of ['sheet', 'tools', 'line']) $(id).hidden = false;
   document.querySelector('.under').hidden = true;
-  sheet.show(still); $('words').value = ''; $('words').placeholder = 'Circle a place: a boss here';
+  sheet.show(still); $('words').value = ''; $('words').placeholder = 'A boss here';
   document.querySelector('.screen').scrollIntoView({ block: 'nearest' }); // with Send in view
-  if (matchMedia('(pointer: fine)').matches) $('words').focus({ preventScroll: true }); // on a phone the keyboard would cover the game
+  if (byKey) $('sheet').focus({ preventScroll: true });
+  else if (matchMedia('(pointer: fine)').matches) $('words').focus({ preventScroll: true }); // on a phone the keyboard would cover the game
 }
 function close() {
   if (!drawing) return;
@@ -147,8 +150,8 @@ const tools = [...document.querySelectorAll('[data-tool]')], colours = [...docum
 for (const b of tools) b.addEventListener('click', () => { sheet.tool = b.dataset.tool; press(tools, b) });
 for (const b of colours) b.addEventListener('click', () => { sheet.colour = COLOURS[b.dataset.colour]; press(colours, b) });
 $('unmark').addEventListener('click', () => sheet.undo());
-$('pen').addEventListener('click', open);
-$('hint').addEventListener('click', open); $('hint').hidden = false;
+$('pen').addEventListener('click', e => open(!e.detail)); // no detail: pressed with a key
+$('hint').addEventListener('click', e => open(!e.detail)); $('hint').hidden = false;
 $('cancel').addEventListener('click', close);
 let told = null;
 /** What the player has drawn and written last, for an agent that reads this page. */
@@ -220,4 +223,5 @@ addEventListener('keydown', e => {
   if (e.code === 'F2' && near) { e.preventDefault(); open() } else if (e.code === 'Escape' && drawing) close();
   else if (drawing && (e.ctrlKey || e.metaKey) && e.code === 'KeyZ' && !$('words').value) { e.preventDefault(); sheet.undo() }
 });
-$('pen').disabled = false;
+$('pen').disabled = editing;
+$('area').addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); if ($('area').value === from) edit(false); else $('edit').focus() } }); // what was typed is kept
