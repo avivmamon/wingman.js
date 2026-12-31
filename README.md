@@ -10,7 +10,7 @@ You play and say what should be different. Your coding agent edits the code,<br>
 
 [![Kaplan Royal, a 3D battle royale, changing while it is played](site/media/kaplan.webp)](https://avivmamon.github.io/wingman.js/#type)
 
-<sub><!-- film -->Three wishes, one round, answered by Claude Sonnet, which had never seen the game: 90, 27 and 21 seconds. The clock is real; the waiting is shown faster. Two more wishes in that session needed the game to start again, and are not in the film.<!-- /film --></sub>
+<sub><!-- film -->Answered by Claude Sonnet in 90, 27 and 21 seconds; the waiting is shown faster. Two more wishes needed a restart and are not in the film.<!-- /film --></sub>
 
 </div>
 

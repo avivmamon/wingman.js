@@ -6,7 +6,7 @@ const URL_ = '/game.js', $ = id => document.getElementById(id);
 const source = await (await fetch(new URL('./game.js', import.meta.url))).text();
 $('source').addEventListener('toggle', () => { const n = $('code').querySelector('.new'); if (n) $('code').scrollTop = n.offsetTop - 60 }); // to what is new in it
 let now = source, fresh = new Map(), running, busy = false;
-const undo = [];
+const undo = [], names = []; // the code before each change, and what the change is called
 
 // each wish is what an agent would write: find this, put that in its place
 export const WISHES = [
@@ -45,20 +45,20 @@ export async function put(next, name = 'Your change') {
     let broke = null;
     try { running.step() } catch (e) { broke = e }
     const r = await going;
-    if (r.missed.length) { const message = r.missed.join('; '); say(message, true); return { ok: false, message } }
-    undo.push(now); fresh = p.fresh; show(now, next); now = next;
-    if (broke) { busy = false; await back(); const message = `The game failed with it (${broke.message}), so it came out again.`; say(message, true); return { ok: false, message } }
+    if (r.missed.length) { const why = r.missed.join('; '), message = /module specifier/.test(why) ? 'The code of this small game cannot import anything. In your own game it can.' : why; say(message, true); return { ok: false, message } }
+    undo.push(now); names.push(name); fresh = p.fresh; show(now, next); now = next;
+    if (broke) { busy = false; out = [name]; fell = performance.now(); await back(); const message = `The game failed with it (${broke.message}), so it came out again.`; say(message, true); return { ok: false, message } }
     const own = r.later.filter(l => l.includes('has changed it since')).map(l => l.split(' ')[1]);
     if (own.length) { const message = `It is in the code, but the game has given ${own.join(', ')} another value since the start and keeps that one. It shows when the game starts again.`; say(message); $('back').disabled = false; mark(); return { ok: true, message } }
     const message = `${name}: it is in, and the score of ${kept.score} went on.`;
     say(message); $('back').disabled = false; mark(); running.step();
     return { ok: true, message, notCalledYet: r.later };
-  } catch (e) { say(e.message, true); return { ok: false, message: e.message } } finally { busy = false; mark() }
+  } catch (e) { const message = /module specifier/.test(e.message) ? 'The code of this small game cannot import anything. In your own game it can.' : e.message; say(message, true); return { ok: false, message } } finally { busy = false; mark() }
 }
 export async function back() {
   if (!undo.length) return { ok: false, message: 'There is nothing to take back.' };
   const r = await put(undo.at(-1), 'Taken back');
-  if (r.ok) { undo.splice(-2); $('back').disabled = !undo.length }
+  if (r.ok) { undo.splice(-2); names.splice(-2); $('back').disabled = !undo.length }
   return r;
 }
 export const code = () => now;
@@ -72,7 +72,7 @@ const has = w => w.edits.every(([, b]) => now.includes(b));
 let editing = false, from = ''; // from: the code when the editor was opened
 function mark() { for (const b of document.querySelectorAll('[data-wish]')) { const w = WISHES.find(w => w.id === b.dataset.wish); b.disabled = editing || has(w) || !w.edits.every(([a]) => now.includes(a)) } }
 
-for (const b of document.querySelectorAll('[data-wish]')) b.addEventListener('click', async () => { const w = WISHES.find(w => w.id === b.dataset.wish), mine = document.activeElement === b; b.disabled = true; if (busy) say(`Next: ${w.text}`); while (busy) await tick(); if (has(w)) return; await put(w.edits.reduce((t, [a, c]) => t.replace(a, () => c), now), w.text); if (mine && document.activeElement === document.body) (b.disabled ? $('back') : b).focus({ preventScroll: true }) });
+for (const b of document.querySelectorAll('[data-wish]')) b.addEventListener('click', async () => { const w = WISHES.find(w => w.id === b.dataset.wish), mine = document.activeElement === b; b.disabled = true; if (busy) say(`Next: ${w.text}`); while (busy) await tick(); if (has(w)) return; if (innerWidth < 1100) $('game').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); await put(w.edits.reduce((t, [a, c]) => t.replace(a, () => c), now), w.text); if (mine && document.activeElement === document.body) (b.disabled ? $('back') : b).focus({ preventScroll: true }) });
 $('back').addEventListener('click', async () => { if (editing) return edit(false); while (busy) await tick(); await back(); if ($('back').disabled) $('edit').focus({ preventScroll: true }) });
 /** Opens or closes the editor. The other changes wait as long as it is open. */
 function edit(open) {
@@ -102,8 +102,8 @@ $('pause').textContent = playing ? 'Pause' : 'Play';
 $('pause').addEventListener('click', () => { playing = !playing; $('pause').textContent = playing ? 'Pause' : 'Play' });
 const watch = new IntersectionObserver(([e]) => { seen = e.isIntersecting });
 watch.observe($('game'));
-let last = 0;
-(function frame(t) { requestAnimationFrame(frame); if (t - last < 15) return; last = t; if (playing && !drawing && seen && !document.hidden) try { running.step() } catch (e) { if (undo.length && !busy) back().then(() => say(`The game failed with it (${e.message}), so it came out again.`, true)) } })(0);
+let last = 0, fell = -1e4, out = []; // when it last failed, and what came out for it
+(function frame(t) { requestAnimationFrame(frame); if (t - last < 15) return; last = t; if (playing && !drawing && seen && !document.hidden) try { running.step() } catch (e) { if (undo.length && !busy) { const name = names.at(-1); if (t - fell > 1500) out = []; fell = t; back().then(() => { out.push(name); say(`The game failed (${e.message}). Out again: ${out.join(', and ')}.`, true) }) } } })(0);
 running.step();
 document.querySelectorAll('#wishes button, #edit').forEach(b => { b.disabled = false });
 $('back').disabled = true;
@@ -167,7 +167,7 @@ async function boss(marks) {
   const line = `const BOSS = { name: 'boss ${++bosses}', x: ${x}, y: ${y}, r: ${r}, lives: 8 };`;
   let next = now.replace(/const BOSS = .*;/, line);
   if (next === now) next = BOSS.reduce((t, [a, c]) => t.replace(a, () => c.replace('BOSS_LINE', line)), now);
-  const ok = next.includes(line) && (await put(next, 'A boss where you drew')).ok;
+  const ok = next.includes(line) && (await put(next, marks.length ? 'A boss where you drew' : 'A boss')).ok;
   $('note-why').textContent = ok ? `No agent is on this page, so ${marks.length ? 'a ready-made boss comes to the place you drew' : 'you get a ready-made boss whatever you write'}. In your own game your agent builds what you asked for.` : 'No agent is on this page. In your own game your agent builds what you asked for.';
 }
 const BOSS = [
@@ -214,7 +214,7 @@ $('line').addEventListener('submit', e => {
   $('note-text').textContent = `note 1, task 1: ${words ? `"${words}"` : '(no words)'}\n[picture with ${marks.length} mark${marks.length === 1 ? '' : 's'}]\nstate: ${JSON.stringify(state)}`;
   $('note').hidden = false;
   close();
-  boss(drawn);
+  boss(drawn).then(() => { $('see').hidden = false });
   $('game').scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' }); // the boss first
 });
 let near = false;
