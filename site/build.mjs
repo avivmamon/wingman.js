@@ -30,7 +30,7 @@ const APP = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'SoftwareApplication', '@id': `${BASE}/#app`, name: 'wingman.js', description, url: `${BASE}/`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux', softwareVersion: version, license: 'https://www.apache.org/licenses/LICENSE-2.0', isAccessibleForFree: true, image: `${BASE}/media/og.jpg`, softwareHelp: `${BASE}/docs/`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: `${BASE}/pricing/` }, sameAs: [REPO], publisher: { '@id': `${BASE}/#org` } },
   { '@type': 'Organization', '@id': `${BASE}/#org`, name: 'wingman.js', url: `${BASE}/`, logo: `${BASE}/icon.svg`, sameAs: [REPO] },
   { '@type': 'WebSite', '@id': `${BASE}/#site`, name: 'wingman.js', url: `${BASE}/`, publisher: { '@id': `${BASE}/#org` } }] };
-const NAV = [['#try', 'Try it'], ['docs/', 'Docs'], ['agents/', 'For agents'], [REPO, 'GitHub']];
+const NAV = [['#setup', 'Set up'], ['docs/', 'Docs'], ['agents/', 'For agents'], [REPO, 'GitHub']];
 function page(path, title, about, body, { json, scripts = '' } = {}) {
   const up = '../'.repeat(path.split('/').length - 1) || './', url = `${BASE}/${path}`, link = h => /^http/.test(h) ? h : up + h;
   put(`${path}index.html`, `<!doctype html>
@@ -135,13 +135,7 @@ if (is !== was) writeFileSync(readme, is);
 
 // ---- files ----
 put('site.css', read('src/site.css'));
-for (const f of ['game', 'live', 'page', 'webmcp']) put(`app/${f}.js`, read(`src/${f}.js`));
-// the engine as it is in the package
-put('app/hot.js', readFileSync(join(ROOT, 'src/hot.js'), 'utf8').replace(/from '([^'.][^']*)'/g, (m, name) => `from './${name.replace(/\W/g, '-')}.js'`));
-put('app/draw.js', readFileSync(join(ROOT, 'page/draw.js'), 'utf8'));
-put('app/runtime.js', readFileSync(join(ROOT, 'page/runtime.js'), 'utf8'));
-put('app/acorn.js', readFileSync(join(ROOT, 'node_modules/acorn/dist/acorn.mjs'), 'utf8'));
-put('app/live.js', "import './runtime.js';\n" + read('src/live.js'));
+for (const f of ['page', 'webmcp']) put(`app/${f}.js`, read(`src/${f}.js`));
 for (const d of ['fonts', 'media']) if (existsSync(join(HERE, d))) cpSync(join(HERE, d), join(OUT, d), { recursive: true });
 cpSync(join(HERE, 'src/icon.svg'), join(OUT, 'icon.svg'));
 console.log(`site/out is ready, for ${BASE}, first page ${statSync(join(OUT, 'index.html')).size} bytes`);

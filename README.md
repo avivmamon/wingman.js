@@ -6,7 +6,7 @@
 
 You play and say what should be different. Your coding agent edits the code,<br>and the round goes on with the change in it.
 
-[Try it on the page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
+[Web page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
 
 <a href="https://avivmamon.github.io/wingman.js"><img src="site/media/hero.webp" alt="The game 2048 on the left. On the right a typed wish, make it a dark neon theme, then the lines the agent adds to style/main.css, and the running game turns dark and neon" width="840"></a>
 
@@ -50,8 +50,6 @@ It finds your game by itself: the `dev` script in `package.json`, or a plain `in
 |---|---|
 | ![A pen sketch of two wings on the back of the player](site/media/draw1.webp) | ![The player with big golden feathered wings](site/media/wings1.webp) |
 | "Give him big golden feather wings like these, and they flap" | Built by Claude Sonnet, in after F9, because the wings are made when the game starts |
-
-[Draw on a live game yourself](https://avivmamon.github.io/wingman.js/#try), in the browser, with nothing installed.
 
 ## Tried on games other people wrote
 
@@ -120,7 +118,7 @@ wingman_task   { task: 3, … }     → the player sees that you work on it
 wingman_update { tasks: [3] }     → update taken: tasks 3, hot
 ```
 
-The note comes whole, with its pictures. The update answers what came of it, in words that say what to do next. [The skill](skills/wingman/SKILL.md) has the loop, and [llms.txt](https://avivmamon.github.io/wingman.js/llms.txt) has everything. The [web page](https://avivmamon.github.io/wingman.js) has WebMCP tools, with a small game that an agent can change live.
+The note comes whole, with its pictures. The update answers what came of it, in words that say what to do next. [The skill](skills/wingman/SKILL.md) has the loop, and [llms.txt](https://avivmamon.github.io/wingman.js/llms.txt) has everything. The [web page](https://avivmamon.github.io/wingman.js) has WebMCP tools for the setup steps and the documentation.
 
 ## A game can say more
 
