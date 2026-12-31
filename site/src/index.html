@@ -7,10 +7,10 @@
     <p class="small">Run it in your game’s folder, then tell your agent “start wingman”. Needs Node 22 and Chrome. Free, Apache 2.0.</p></div>
   </div>
   <div class="stage">
-    <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-draw.jpg" width="880" height="660" aria-label="The game stands still. A pen draws two big wings on the back of the player, then the wish is typed below"><source src="media/you-draw.mp4" type="video/mp4"></video>
-      <figcaption><b>You draw</b> “Give him big golden wings like these, and they flap”</figcaption></figure>
-    <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-get.jpg" width="880" height="660" aria-label="The same player runs down the street with big golden wings that flap"><source src="media/you-get.mp4" type="video/mp4"></video>
-      <figcaption><b>69 s later</b> Your agent has built the shape you drew. New body parts load at the start, so this took one restart.</figcaption></figure>
+    <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-draw.jpg" width="1120" height="840" aria-label="The game stands still. A pen draws two big wings on the back of the player, then the wish is typed below"><source src="media/you-draw.mp4" type="video/mp4"></video>
+      <figcaption><b>You draw</b> “Give him big golden feather wings like these, and they flap”</figcaption></figure>
+    <figure><video data-loop controls muted loop playsinline preload="metadata" poster="media/you-get.jpg" width="1120" height="840" aria-label="The same player runs down the street with big golden wings that flap"><source src="media/you-get.mp4" type="video/mp4"></video>
+      <figcaption><b>1 min 43 s later</b> Your agent has built what you drew. New body parts load at the start, so this took one restart.</figcaption></figure>
   </div>
   <p class="small own">Recorded in Kaplan Royal, our own three.js game with about 16,500 lines. Answered by Claude Sonnet. Every time is real, from Send to ready; the pictures of the results were taken later in the game. No account, nothing is sent to us.</p>
   <nav class="keys" aria-label="What the keys do"><a href="#draw"><kbd>F2</kbd>Draw it</a><a href="#type"><kbd>F1</kbd>Type it</a><a href="#say"><kbd>F3</kbd>Say it</a><a href="#record"><kbd>F4</kbd>Record it</a><a href="#play"><kbd>F8</kbd>Your wishes</a><a href="#restart"><kbd>F9</kbd>Restart</a></nav>
@@ -19,17 +19,17 @@
 <section class="band draw" id="draw">
   <header><kbd>F2</kbd><h2>Draw it</h2><p>The game stands still and becomes your paper. Take the pen, a circle, an arrow or text, and show what you mean.</p></header>
   <figure class="paper"><picture><source srcset="media/tools-s.webp" media="(max-width:680px)" width="900" height="763"><img src="media/tools.webp" width="1264" height="711" loading="lazy" alt="The drawing mode over the standing game, with its bar Pen, Circle, Arrow, Text, three colours and Undo. A crown is drawn above the head of the player, a red circle around his pink wings, and an arrow from the words gold crown to the crown"></picture>
-    <figcaption><b>You draw</b> “He gets this gold crown, and these wings turn ice blue”. One drawing, two changes.</figcaption></figure>
-  <div class="got"><img src="media/crown.webp" width="1040" height="780" loading="lazy" alt="The same player in the game with a gold crown and glowing ice blue wings">
-    <div><p class="big"><b class="sun">54 s later</b> A crown on his head, and wings of ice.</p>
+    <figcaption><b>You draw</b> “He gets this gold crown, and these wings turn to glowing blue ice”. One drawing, two changes.</figcaption></figure>
+  <div class="got"><img src="media/crown.webp" width="1040" height="780" loading="lazy" alt="The same player in the game with a gold crown and ice blue wings">
+    <div><p class="big"><b class="sun">25 s later</b> A crown on his head, and wings of ice.</p>
     <p>Your agent gets your picture and the same one without your marks, so it sees what you mean and what is there.</p>
-    <p>New body parts are built at the start of this game, so they came in with a restart (<kbd>F9</kbd>). The map below did not need one.</p>
+    <p>New body parts are built at the start of this game, so after those 25 seconds they showed with one restart.</p>
     <p class="acts"><a class="more" href="#try">Draw on a game yourself</a><button type="button" class="link" data-film="film-draw" hidden>Watch the whole session</button></p></div></div>
-  <video id="film-draw" aria-label="The whole session: golden wings are drawn, built, and turned neon pink with a second drawing" controls muted playsinline preload="none" data-poster="media/draw.jpg" width="1120" height="696"><source src="media/draw.mp4" type="video/mp4"></video>
-  <h3 class="from">No restart needed</h3>
+  <video id="film-draw" aria-label="The whole session: golden wings are drawn and built, then a second drawing adds a crown and turns the wings to ice" controls muted playsinline preload="none" data-poster="media/draw.jpg" width="1600" height="984"><source src="media/draw.mp4" type="video/mp4"></video>
+  <h3 class="from">Not only the player: draw on anything you see</h3>
   <ol class="story">
-    <li><img src="media/map1.webp" width="1100" height="760" loading="lazy" alt="The drawing mode over the standing game. A yellow circle is drawn on the square map in the corner"><p><b>You draw</b> “The map is round like this, with a gold edge”</p></li>
-    <li><img src="media/map2.webp" width="1100" height="760" loading="lazy" alt="The same round goes on, and the map is a circle with a gold edge"><p><b>8 s later</b> It is round. No restart, the round went on.</p></li>
+    <li><img src="media/map1.webp" width="1100" height="760" loading="lazy" alt="The drawing mode over the standing game. A big yellow circle is drawn round the square map in the corner"><p><b>You draw</b> “The map is bigger and round like this, with a gold edge”</p></li>
+    <li><img src="media/map2.webp" width="1100" height="760" loading="lazy" alt="The same round: the map is a big circle with a gold edge"><p><b>28 s later</b> Bigger, round and gold, after one restart.</p></li>
   </ol>
 </section>
 
@@ -43,7 +43,7 @@
   <header><kbd>F1</kbd><h2>Type it</h2><p>One line, Enter, and you play on.</p></header>
   <ol class="story">
     <li><img src="media/type1.webp" width="1100" height="770" loading="lazy" alt="The running game with one line at the bottom: Damage numbers huge and pink, and the button Send"><p><b>You type</b> “Damage numbers huge and pink”</p></li>
-    <li><img src="media/type2.webp" width="1100" height="770" loading="lazy" alt="The same round: a hit shows a huge pink 59 and 15"><p><b>27 s later</b> In, without a restart. The round never stopped.</p></li>
+    <li><img src="media/type2.webp" width="1100" height="770" loading="lazy" alt="The same round: a hit shows a huge pink 16"><p><b>29 s later</b> In, without a restart. The round never stopped.</p></li>
   </ol>
   <div class="split">
     <div><h3>You write one line. Your agent gets much more.</h3>
@@ -65,7 +65,7 @@
   <header><kbd>F3</kbd><h2>Say it</h2><p>Your hands stay on the game. Press F3 and talk while you play. F3 again, then Enter.</p></header>
   <ol class="story">
     <li><img src="media/say1.webp" width="1100" height="770" loading="lazy" alt="The round goes on under a dark violet sky. A red dot at the top counts the seconds of the recording"><p><b>You say</b> “Turn the whole sky turquoise, like on another planet”</p></li>
-    <li><img src="media/say2.webp" width="1100" height="770" loading="lazy" alt="The same street under a bright turquoise sky"><p><b>22 s later</b> Ready. One restart, and it is another planet.</p></li>
+    <li><img src="media/say2.webp" width="1100" height="770" loading="lazy" alt="The same round under a bright turquoise sky"><p><b>36 s later</b> Ready. One restart, and it is another planet.</p></li>
   </ol>
   <p class="needs">A speech model on your computer writes down what you say. For now you <a href="docs/#voice">set it up by hand</a>; without one your agent gets only the sound.</p>
 </section>
@@ -73,11 +73,11 @@
 <section class="band record" id="record">
   <header><kbd>F4</kbd><h2>Record it</h2><p>For what only shows when it moves. Press F4, play the moment, press F4 again.</p></header>
   <div class="pair">
-    <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/folds.jpg" width="720" height="540" aria-label="One pink wing goes up while the other goes down"><source src="media/folds.mp4" type="video/mp4"></video><figcaption><b>You record</b> “Look how the left wing folds here”</figcaption></figure>
-    <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/mended.jpg" width="720" height="540" aria-label="Both pink wings go up and down together"><source src="media/mended.mp4" type="video/mp4"></video><figcaption><b class="sun">14 s later</b> Both wings beat together, and the round never stopped.</figcaption></figure>
+    <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/folds.jpg" width="1040" height="780" aria-label="One golden wing goes up while the other goes down"><source src="media/folds.mp4" type="video/mp4"></video><figcaption><b>You record</b> “Look, one wing goes up while the other goes down. They should beat together”</figcaption></figure>
+    <figure><video data-loop controls muted loop playsinline preload="none" data-poster="media/mended.jpg" width="1040" height="780" aria-label="Both golden wings go up and down together"><source src="media/mended.mp4" type="video/mp4"></video><figcaption><b class="sun">10 s later</b> Both wings beat together, and the round never stopped.</figcaption></figure>
   </div>
-  <p class="sees"><b>What your agent sees</b> The moment as pictures with their times: one wing up, the other down. The beat of the wings is a function, so this needed no restart.</p>
-  <div class="strip"><img src="media/clip1.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip2.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip4.jpg" alt="" width="448" height="303" loading="lazy"><img src="media/clip6.jpg" alt="" width="448" height="303" loading="lazy"></div>
+  <p class="sees"><b>What your agent sees</b> The moment as pictures with their times. These four moments are from the film above: one wing up, the other down. The beat of the wings is a function, so this needed no restart.</p>
+  <div class="strip"><img src="media/clip1.jpg" alt="" width="672" height="455" loading="lazy"><img src="media/clip2.jpg" alt="" width="672" height="455" loading="lazy"><img src="media/clip4.jpg" alt="" width="672" height="455" loading="lazy"><img src="media/clip6.jpg" alt="" width="672" height="455" loading="lazy"></div>
 </section>
 
 <section class="try band" id="try">

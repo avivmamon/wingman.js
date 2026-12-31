@@ -62,15 +62,15 @@ ${scripts}
 
 // ---- the first page ----
 const games = JSON.parse(read('games.json')), there = f => existsSync(join(HERE, 'media', f));
-const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls data-start="Watch ${g.wishes.length > 1 ? `${g.wishes.length} wishes` : 'the wish'} go in" preload="none" data-poster="media/${g.id}.jpg" width="960" height="480" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
-<h3><a href="${g.url}">${esc(g.name)}</a></h3><p>${esc(g.what)}</p><ul>${g.wishes.map(([w, s]) => `<li><span>${esc(w)}</span><b>${s} s</b></li>`).join('')}</ul></article>`).join('\n');
+const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted loop playsinline controls data-start="Watch ${g.wishes.length > 1 ? `${g.wishes.length} wishes` : 'the wish'} go in" preload="none" data-poster="media/${g.id}.jpg" width="1120" height="560" aria-label="${esc(g.name)} changing while it is played"><source src="media/${g.id}.mp4" type="video/mp4"></video>` : ''}
+<h3><a href="${g.url}">${esc(g.name)}</a></h3><p>${esc(g.what)}</p><ul>${g.wishes.map(([w, s, how]) => `<li><span>${esc(w)}${how ? ` <small>(${esc(how)})</small>` : ''}</span><b>${s} s</b></li>`).join('')}</ul></article>`).join('\n');
 const first = read('src/index.html').replace('{{GAMES}}', () => cards).replace('{{FILMNOTE}}', () => esc(read('film.txt').trim()));
 // a film without JavaScript: with its picture and the bar of the browser
 const plain = first.replace(/<video [^>]*data-poster=[^>]*>.*?<\/video>/gs, v => `${v}<noscript>${v.replace(/ (id|data-start|data-loop|preload|loop)(="[^"]*")?(?=[ >])/g, '').replace('data-poster', 'preload="none" poster').replace('<video', '<video class="plain"')}</noscript>`);
 page('', 'wingman.js: change your browser game while you play it', description, plain, { json: APP, scripts: '<script type="module" src="app/page.js"></script><script type="module" src="app/webmcp.js"></script>' });
 
 // ---- the pages that are Markdown ----
-const mdOf = f => read(`pages/${f}.md`).replaceAll('{{REPO}}', REPO).replaceAll('{{BASE}}', BASE).replaceAll('{{VERSION}}', version).replaceAll('{{GAMES}}', `| Game | Wish | In the game after |\n|---|---|---|\n${games.flatMap(g => g.wishes.map(([w, s]) => `| [${g.name}](${g.url}) | ${w} | ${s} s |`)).join('\n')}`);
+const mdOf = f => read(`pages/${f}.md`).replaceAll('{{REPO}}', REPO).replaceAll('{{BASE}}', BASE).replaceAll('{{VERSION}}', version).replaceAll('{{GAMES}}', `| Game | Wish | In the game after |\n|---|---|---|\n${games.flatMap(g => g.wishes.map(([w, s, how]) => `| [${g.name}](${g.url}) | ${w} | ${s} s${how ? ` ${how}` : ''} |`)).join('\n')}`);
 const PAGES = { docs: 'Documentation', agents: 'For agents', pricing: 'Pricing', about: 'About', privacy: 'Privacy', contact: 'Contact' };
 const aboutOf = {};
 for (const [f, name] of Object.entries(PAGES)) {
@@ -127,7 +127,7 @@ put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http:
 put('.nojekyll', '');
 
 // ---- the README, so that its numbers are the same ----
-const cell = g => `<td width="50%" valign="top"><a href="${g.url}"><img src="site/media/${g.id}.webp" alt="${esc(g.name)} changing while it is played" width="100%"></a><br><b><a href="${g.url}">${esc(g.name)}</a></b> <sub>${g.licence}, ${g.stars} stars</sub><br><sub>${esc(g.what)}</sub><br><br>${g.wishes.map(([w, s]) => `“${esc(w)}” <b>${s} s</b>`).join('<br>')}</td>`;
+const cell = g => `<td width="50%" valign="top"><a href="${g.url}"><img src="site/media/${g.id}.webp" alt="${esc(g.name)} changing while it is played" width="100%"></a><br><b><a href="${g.url}">${esc(g.name)}</a></b> <sub>${g.licence}, ${g.stars} stars</sub><br><sub>${esc(g.what)}</sub><br><br>${g.wishes.map(([w, s, how]) => `“${esc(w)}” <b>${s} s</b>${how ? ` ${esc(how)}` : ''}`).join('<br>')}</td>`;
 const rows = []; for (let i = 0; i < games.length; i += 2) rows.push(`<tr>\n${games.slice(i, i + 2).map(cell).join('\n')}\n</tr>`);
 const readme = join(ROOT, 'README.md'), was = readFileSync(readme, 'utf8').replaceAll('\r\n', '\n');
 const is = was.replace(/(<!-- games[^>]*-->\n)[^]*?(<!-- \/games -->)/, (m, a, b) => `${a}<table>\n${rows.join('\n')}\n</table>\n${b}`).replace(/(<!-- film -->)[^]*?(<!-- \/film -->)/, (m, a, b) => a + esc(read('film.txt').trim()) + b);

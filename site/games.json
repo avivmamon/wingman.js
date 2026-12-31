@@ -9,11 +9,11 @@
     "wishes": [
       [
         "When tiles merge, throw confetti in the colour of the tile",
-        14
+        15
       ],
       [
         "Make it a dark neon theme, tiles glow",
-        32
+        28
       ]
     ]
   },
@@ -26,12 +26,12 @@
     "what": "An example of three.js itself: one HTML file with all of the code in it.",
     "wishes": [
       [
-        "The balls glow like lava and bounce much higher",
-        8
+        "The balls are glowing lava with dark cracks, and they bounce much higher",
+        16
       ],
       [
         "Make it night, with purple light and fog",
-        8
+        9
       ]
     ]
   },
@@ -44,12 +44,8 @@
     "what": "A tower defense about cloud servers in three.js, 34,000 lines.",
     "wishes": [
       [
-        "Requests fly like comets, with a bright glowing tail",
-        19
-      ],
-      [
-        "The buildings bounce when a request reaches them",
-        14
+        "Requests fly like comets, with a long bright fire tail",
+        45
       ]
     ]
   },
@@ -62,8 +58,9 @@
     "what": "React Three Fiber with physics, TypeScript and Vite.",
     "wishes": [
       [
-        "The speed is huge, neon green and glowing",
-        10
+        "The car is hot pink, and the sky is a glowing purple sunset",
+        18,
+        "and one restart"
       ]
     ]
   }

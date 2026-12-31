@@ -46,10 +46,10 @@ It finds your game by itself: the `dev` script in `package.json`, or a plain `in
 
 ## Draw what you mean
 
-| The player draws | 60 s later |
+| The player draws | 1 min 43 s later |
 |---|---|
 | ![A pen sketch of two wings on the back of the player](site/media/draw1.webp) | ![The player with big golden feathered wings](site/media/wings1.webp) |
-| "Give him big golden wings like these, and they flap" | Built by Claude Sonnet, in after F9, because the wings are made when the game starts |
+| "Give him big golden feather wings like these, and they flap" | Built by Claude Sonnet, in after F9, because the wings are made when the game starts |
 
 [Draw on a live game yourself](https://avivmamon.github.io/wingman.js/#try), in the browser, with nothing installed.
 
@@ -60,12 +60,12 @@ No change to their code beforehand, no config. An agent that had never seen the 
 <!-- games: site/build.mjs writes this from site/games.json -->
 <table>
 <tr>
-<td width="50%" valign="top"><a href="https://github.com/gabrielecirulli/2048"><img src="site/media/2048.webp" alt="2048 changing while it is played" width="100%"></a><br><b><a href="https://github.com/gabrielecirulli/2048">2048</a></b> <sub>MIT, 13.5k stars</sub><br><sub>Plain JavaScript from 2014: old-style scripts, no build.</sub><br><br>“When tiles merge, throw confetti in the colour of the tile” <b>14 s</b><br>“Make it a dark neon theme, tiles glow” <b>32 s</b></td>
-<td width="50%" valign="top"><a href="https://github.com/mrdoob/three.js/blob/dev/examples/games_fps.html"><img src="site/media/fps.webp" alt="three.js shooter example changing while it is played" width="100%"></a><br><b><a href="https://github.com/mrdoob/three.js/blob/dev/examples/games_fps.html">three.js shooter example</a></b> <sub>MIT, 123k stars</sub><br><sub>An example of three.js itself: one HTML file with all of the code in it.</sub><br><br>“The balls glow like lava and bounce much higher” <b>8 s</b><br>“Make it night, with purple light and fog” <b>8 s</b></td>
+<td width="50%" valign="top"><a href="https://github.com/gabrielecirulli/2048"><img src="site/media/2048.webp" alt="2048 changing while it is played" width="100%"></a><br><b><a href="https://github.com/gabrielecirulli/2048">2048</a></b> <sub>MIT, 13.5k stars</sub><br><sub>Plain JavaScript from 2014: old-style scripts, no build.</sub><br><br>“When tiles merge, throw confetti in the colour of the tile” <b>15 s</b><br>“Make it a dark neon theme, tiles glow” <b>28 s</b></td>
+<td width="50%" valign="top"><a href="https://github.com/mrdoob/three.js/blob/dev/examples/games_fps.html"><img src="site/media/fps.webp" alt="three.js shooter example changing while it is played" width="100%"></a><br><b><a href="https://github.com/mrdoob/three.js/blob/dev/examples/games_fps.html">three.js shooter example</a></b> <sub>MIT, 123k stars</sub><br><sub>An example of three.js itself: one HTML file with all of the code in it.</sub><br><br>“The balls are glowing lava with dark cracks, and they bounce much higher” <b>16 s</b><br>“Make it night, with purple light and fog” <b>9 s</b></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><a href="https://github.com/pshenok/server-survival"><img src="site/media/survival.webp" alt="Server Survival changing while it is played" width="100%"></a><br><b><a href="https://github.com/pshenok/server-survival">Server Survival</a></b> <sub>MIT, 6.5k stars</sub><br><sub>A tower defense about cloud servers in three.js, 34,000 lines.</sub><br><br>“Requests fly like comets, with a bright glowing tail” <b>19 s</b><br>“The buildings bounce when a request reaches them” <b>14 s</b></td>
-<td width="50%" valign="top"><a href="https://github.com/pmndrs/racing-game"><img src="site/media/racing.webp" alt="racing-game changing while it is played" width="100%"></a><br><b><a href="https://github.com/pmndrs/racing-game">racing-game</a></b> <sub>MIT, 2.2k stars</sub><br><sub>React Three Fiber with physics, TypeScript and Vite.</sub><br><br>“The speed is huge, neon green and glowing” <b>10 s</b></td>
+<td width="50%" valign="top"><a href="https://github.com/pshenok/server-survival"><img src="site/media/survival.webp" alt="Server Survival changing while it is played" width="100%"></a><br><b><a href="https://github.com/pshenok/server-survival">Server Survival</a></b> <sub>MIT, 6.5k stars</sub><br><sub>A tower defense about cloud servers in three.js, 34,000 lines.</sub><br><br>“Requests fly like comets, with a long bright fire tail” <b>45 s</b></td>
+<td width="50%" valign="top"><a href="https://github.com/pmndrs/racing-game"><img src="site/media/racing.webp" alt="racing-game changing while it is played" width="100%"></a><br><b><a href="https://github.com/pmndrs/racing-game">racing-game</a></b> <sub>MIT, 2.2k stars</sub><br><sub>React Three Fiber with physics, TypeScript and Vite.</sub><br><br>“The car is hot pink, and the sky is a glowing purple sunset” <b>18 s</b> and one restart</td>
 </tr>
 </table>
 <!-- /games -->
