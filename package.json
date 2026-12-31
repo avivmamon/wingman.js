@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Change your browser game while you play it: say what should be different, your coding agent edits the code, and the running game takes the change.",
+  "description": "A development tool for vibe coding browser games: play your game, type, draw or say what should change, and your coding agent edits the code while the game runs.",
   "license": "Apache-2.0",
   "keywords": [
     "game",
@@ -13,6 +13,9 @@
     "canvas",
     "hot-reload",
     "live-editing",
+    "vibe-coding",
+    "developer-experience",
+    "devtools",
     "coding-agent",
     "mcp",
     "mcp-server",

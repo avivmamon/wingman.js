@@ -1,6 +1,6 @@
-# wingman.js: change your browser game while you play it
+# wingman.js: vibe code your browser game while you play it
 
-wingman.js sits between your browser game and your coding agent. You play and say what should be different. The agent edits the code, and the round goes on with the change in it. Free and open source, Apache-2.0.
+wingman.js is a development tool for browser games. It sits between your game and your coding agent: you play and say what should be different, the agent edits your code, and the round goes on with the change in it. You do not leave the game to develop it. Free and open source, Apache-2.0.
 
 ```
 npx github:avivmamon/wingman.js setup

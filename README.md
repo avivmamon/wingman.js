@@ -2,9 +2,9 @@
 
 <img src="site/media/logo.png" alt="wingman.js" width="420">
 
-### Change your browser game while you play it
+### Vibe code your browser game while you play it
 
-You play and say what should be different. Your coding agent edits the code,<br>and the round goes on with the change in it.
+A development tool for browser games. You play and say what should change.<br>Your coding agent edits your code, and you keep playing.
 
 [Web page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
 
@@ -13,6 +13,16 @@ You play and say what should be different. Your coding agent edits the code,<br>
 <sub>2048, an MIT-licensed game. Claude Sonnet needed 16 seconds in this run and 28 in the one below. The wait is cut short here.</sub>
 
 </div>
+
+## Development without the stops
+
+| The usual way | With wingman.js |
+|---|---|
+| See something in the game, switch to the chat, describe it, wait, reload, walk back to the same place | See something in the game, press a key, say it, keep playing |
+
+- **Your own files.** Every wish ends as a normal change in your source code. Read the diff, commit it or throw it away.
+- **Your own agent.** Claude Code, Cursor, VS Code, Codex, Gemini CLI, or any other with MCP.
+- **Nothing to ship.** It runs beside your dev server and adds nothing to your game. Your players never see it.
 
 ## Start
 
@@ -46,7 +56,7 @@ It finds your game by itself: the `dev` script in `package.json`, or a plain `in
 
 ## Draw what you mean
 
-| The player draws | 1 min 43 s later |
+| You draw | 1 min 43 s later |
 |---|---|
 | ![A pen sketch of two wings on the back of the player](site/media/draw1.webp) | ![The player with big golden feathered wings](site/media/wings1.webp) |
 | "Give him big golden feather wings like these, and they flap" | Built by Claude Sonnet, in after F9, because the wings are made when the game starts |

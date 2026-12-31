@@ -72,3 +72,8 @@ body>header{gap:0 18px}body>header a{font-size:15px}body>header a:first-child{fo
 @media(max-width:820px){.lead>.head{order:0}.lead .head h1{margin:0}.lead .head p{font-size:18px;margin:12px 0 18px}}
 @media(max-width:680px){.lead .cmd code{white-space:nowrap;overflow-x:auto;font-size:min(2.58vw,12.5px);padding:13px 10px}}
 @media(max-width:680px){.lead .cmd code{padding-inline:9px}.lead .cmd button{padding-inline:9px}}
+.loop-dev{background:var(--foam)}.ways{display:grid;grid-template-columns:1fr 1fr;gap:28px clamp(28px,4vw,56px)}.ways>div{border-top:4px solid var(--ink);padding-top:16px}.ways h3{font-size:24px}.ways ol{margin:10px 0 0;padding:0 0 0 24px;font-size:18px}.ways li{padding:4px 0 4px 4px}.ways>div:first-child{border-color:#8fb0ab;color:#40524f}
+.facts{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px 28px}.facts b{display:block;font-size:20px}.loop-dev .loop video{border-radius:12px}
+.fine ul{grid-template-columns:repeat(5,1fr)}
+@media(max-width:1100px){.fine ul{grid-template-columns:1fr 1fr}}
+@media(max-width:680px){.ways,.facts,.fine ul{grid-template-columns:minmax(0,1fr)}}

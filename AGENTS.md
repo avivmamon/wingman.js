@@ -21,7 +21,7 @@ wingman.js puts changes into a browser game while it runs. Looking for how to **
 
 - `npm install`, then `npm test`. No build. One dependency, acorn, and it stays that way unless there is a very good reason.
 - A game that does not work gets a test in `test/hot.test.js` with the smallest code that shows it, then the fix. Never change the game.
-- `src/hot.js` and `page/runtime.js` run in the browser too (the web page uses them), so no Node modules in them.
+- `page/runtime.js` runs in the browser, so no Node modules in it. Keep `src/hot.js` free of them too.
 - When something cannot go in safely, `plan()` says `no(...)` with the reason, and the game starts again on F9. A wrong "it is in" is worse than an honest no.
 - What a tool answers is read by an agent in a hurry: say what happened, then what to do next.
 - Nothing may be printed to stdout in `src/mcp.js` except the protocol.

@@ -67,7 +67,7 @@ const cards = games.map(g => `<article>${there(`${g.id}.mp4`) ? `<video muted lo
 const first = read('src/index.html').replace('{{GAMES}}', () => cards).replace('{{FILMNOTE}}', () => esc(read('film.txt').trim()));
 // a film without JavaScript: with its picture and the bar of the browser
 const plain = first.replace(/<video [^>]*data-poster=[^>]*>.*?<\/video>/gs, v => `${v}<noscript>${v.replace(/ (id|data-start|data-loop|preload|loop)(="[^"]*")?(?=[ >])/g, '').replace('data-poster', 'preload="none" poster').replace('<video', '<video class="plain"')}</noscript>`);
-page('', 'wingman.js: change your browser game while you play it', description, plain, { json: APP, scripts: '<script type="module" src="app/page.js"></script><script type="module" src="app/webmcp.js"></script>' });
+page('', 'wingman.js: vibe code your browser game while you play it', description, plain, { json: APP, scripts: '<script type="module" src="app/page.js"></script><script type="module" src="app/webmcp.js"></script>' });
 
 // ---- the pages that are Markdown ----
 const mdOf = f => read(`pages/${f}.md`).replaceAll('{{REPO}}', REPO).replaceAll('{{BASE}}', BASE).replaceAll('{{VERSION}}', version).replaceAll('{{GAMES}}', `| Game | Wish | In the game after |\n|---|---|---|\n${games.flatMap(g => g.wishes.map(([w, s, how]) => `| [${g.name}](${g.url}) | ${w} | ${s} s${how ? ` ${how}` : ''} |`)).join('\n')}`);
@@ -117,7 +117,7 @@ put('.well-known/agent-skills/wingman/SKILL.md', skill);
 const skillAbout = /^description: ?(.*)$/m.exec(skill)[1].replace(/^["']|["']$/g, '');
 put('.well-known/agent-skills/index.json', JSON.stringify({ $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills: [{ name: 'wingman', type: 'skill-md', description: skillAbout, url: UNDER + '/.well-known/agent-skills/wingman/SKILL.md', digest: `sha256:${createHash('sha256').update(skill).digest('hex')}` }] }, null, 2));
 const host = new URL(BASE).hostname, catalog = { host: { displayName: 'wingman.js', identifier: `did:web:${host}`, documentationUrl: `${BASE}/docs/` }, entries: [
-  { identifier: `urn:air:${host}:wingman:skill`, displayName: 'wingman skill', type: 'text/markdown', url: `${BASE}/.well-known/agent-skills/wingman/SKILL.md`, description: skillAbout, tags: ['games', 'live-editing', 'threejs', 'phaser'], representativeQueries: ['change my browser game while I play it', 'live edit a three.js game with a coding agent'], auth: { status: 'none' } },
+  { identifier: `urn:air:${host}:wingman:skill`, displayName: 'wingman skill', type: 'text/markdown', url: `${BASE}/.well-known/agent-skills/wingman/SKILL.md`, description: skillAbout, tags: ['games', 'vibe-coding', 'live-editing', 'threejs', 'phaser'], representativeQueries: ['change my browser game while I play it', 'live edit a three.js game with a coding agent'], auth: { status: 'none' } },
   { identifier: `urn:air:${host}:wingman:docs`, displayName: 'wingman.js documentation', type: 'text/markdown', url: `${BASE}/llms-full.txt`, description: 'The whole documentation in one file: install, commands, MCP tools, limits.', tags: ['documentation'], auth: { status: 'none' } }] };
 put('.well-known/ard.json', JSON.stringify(catalog, null, 2));
 put('.well-known/ai-catalog.json', JSON.stringify({ specVersion: '0.9', ...catalog }, null, 2));

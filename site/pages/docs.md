@@ -1,6 +1,6 @@
 # Documentation
 
-How to add wingman.js to a browser game, what goes in while the game runs, and what does not.
+wingman.js is a development tool. Here is how to add it to a browser game, what goes in while the game runs, and what does not.
 
 ## Install
 

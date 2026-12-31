@@ -1,6 +1,6 @@
 # About
 
-wingman.js is an open source tool for people who make browser games with a coding agent.
+wingman.js is an open source development tool for people who make browser games with a coding agent. It is there to make that work smoother: one continuous session in place of many stops.
 
 It began inside one game. Changing something meant leaving the game, describing it in a chat, waiting, starting the game again and walking back to the same place. So the chat moved into the game, and the change comes to the player instead of the player to the change.
 

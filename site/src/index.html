@@ -1,8 +1,8 @@
 <main>
 <section class="top band">
   <div class="lead">
-    <div class="head"><h1>Change your game while you play it</h1>
-    <p>For browser games. Draw or type a wish, your coding agent changes the code, and you see it in the running game.</p></div>
+    <div class="head"><h1>Vibe code your game while you play it</h1>
+    <p>A development tool for browser games. Draw, type or say what should change. Your coding agent edits your code, and you keep playing.</p></div>
     <div><p>three.js, React Three Fiber, canvas or plain HTML. With Claude Code, Cursor, VS Code, Codex or Gemini CLI.</p>
     <div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div>
     <p class="small">Run it in your game’s folder, then tell your agent “start wingman”. Needs Node 22 and Chrome. Free, Apache 2.0.</p></div>
@@ -15,6 +15,21 @@
   </div>
   <p class="small own">Recorded in Kaplan Royal, our own three.js game with about 16,500 lines. Answered by Claude Sonnet. Every time is real, from Send to ready; the pictures of the results were taken later in the game. No account, nothing is sent to us.</p>
   <nav class="keys" aria-label="What the keys do"><a href="#draw"><kbd>F2</kbd>Draw it</a><a href="#type"><kbd>F1</kbd>Type it</a><a href="#say"><kbd>F3</kbd>Say it</a><a href="#record"><kbd>F4</kbd>Record it</a><a href="#play"><kbd>F8</kbd>Your wishes</a><a href="#restart"><kbd>F9</kbd>Restart</a></nav>
+</section>
+
+<section class="band loop-dev" id="dev">
+  <header><h2>Development without the stops</h2><p>wingman.js is about your own day as a developer. You find something while you play, and you fix it from right there.</p></header>
+  <div class="ways">
+    <div><h3>The usual way</h3><ol><li>You see something in the game</li><li>You switch to the chat</li><li>You describe where you were and what you saw</li><li>You wait</li><li>You reload and walk back to the same place</li></ol></div>
+    <div><h3>With wingman.js</h3><ol><li>You see something in the game</li><li>You press a key and say it</li><li>You keep playing, and the change comes to you</li></ol></div>
+  </div>
+  <figure class="wide"><video data-loop controls muted loop playsinline preload="none" data-poster="media/hero.jpg" width="1200" height="700" aria-label="The game 2048 on the left. On the right a typed wish, make it a dark neon theme, then the lines the agent adds to style/main.css, and the running game turns dark and neon"><source src="media/hero.mp4" type="video/mp4"></video>
+    <figcaption class="small">2048, an MIT-licensed game, answered by Claude Sonnet. The wait is cut short here. This run took 16 seconds, the one further down 28.</figcaption></figure>
+  <ul class="facts">
+    <li><b>Your own files</b> Every wish ends as a normal change in your source code. Read the diff, commit it or throw it away.</li>
+    <li><b>Your own agent</b> The coding agent you already use, with the project knowledge it already has.</li>
+    <li><b>Nothing to ship</b> It runs beside your dev server and adds nothing to your game. Your players never see it.</li>
+  </ul>
 </section>
 
 <section class="band draw" id="draw">
@@ -83,7 +98,7 @@
 
 <section class="play band" id="play">
   <h2>You never leave the game</h2>
-  <p>Hot reload shows the changes you make in an editor. Here you stay in the round, your agent sees what you see, and a change that crashes comes out again.</p>
+  <p>Hot reload shows the changes you make in an editor. This goes one step further: you develop from inside the round, your agent sees what you see, and a change that crashes comes out again.</p>
   <div class="desk">
     <figure><img src="media/asks.webp" width="1120" height="700" loading="lazy" alt="In the corner of the running game the agent asks: How long should the night last? F6 1 minute, F7 3 minutes, F10 5 minutes. Below it the wishes, two of them in"><figcaption><h3>Your agent asks, you press a key</h3><p>It works on your other wishes until you answer.</p></figcaption></figure>
     <figure><img src="media/list.webp" width="1120" height="700" loading="lazy" alt="The list beside the game: one wish is ready, two are in work, one is in the game, with buttons Stop, Take back and Remove"><figcaption><h3><kbd>F8</kbd> Don’t wait, send the next one</h3><p>All your wishes are in one list. Put one first, stop one, or take one back out.</p></figcaption></figure>
@@ -108,6 +123,7 @@
 <section class="fine band">
   <h2>Where it stops</h2>
   <ul id="limits" aria-label="Where it stops">
+    <li><b>For development only.</b> It is a tool for you, not a feature for your players.</li>
     <li><b>Browser games only.</b> No Unity, no Unreal, no WebAssembly.</li>
     <li><b>The page only.</b> A game server and web workers are not changed while you play.</li>
     <li><b>Your computer only.</b> No account, and nothing is sent to us: your notes go to your agent. It puts new code into the page by design, so never put it on a server.</li>
@@ -117,7 +133,7 @@
 </section>
 
 <section class="last band">
-  <h2>Press F2 in your own game</h2>
+  <h2>Vibe code from inside your own game</h2>
   <div class="cmd"><code id="cmd3">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd3">Copy</button></div>
 </section>
 </main>
