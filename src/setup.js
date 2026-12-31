@@ -4,18 +4,18 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname, join } from 'node:path';
 import { ROOT } from './board.js';
 
-const RUN = { command: 'npx', args: ['-y', 'github:avivmamon/wingman.js', 'mcp'] };
-const WIN = process.platform === 'win32' ? { command: 'cmd', args: ['/c', 'npx', '-y', 'github:avivmamon/wingman.js', 'mcp'] } : RUN;
+const RUN = { command: 'npx', args: ['-y', '--allow-git=root', 'github:avivmamon/wingman.js', 'mcp'] };
+const WIN = process.platform === 'win32' ? { command: 'cmd', args: ['/c', 'npx', '-y', '--allow-git=root', 'github:avivmamon/wingman.js', 'mcp'] } : RUN;
 const AGENTS = {
   claude: { name: 'Claude Code', seen: ['.claude', 'CLAUDE.md', '.mcp.json'], file: '.mcp.json', key: 'mcpServers', skill: '.claude/skills/wingman/SKILL.md', next: 'Start Claude Code in this folder, allow the "wingman" server, and say: start wingman' },
   cursor: { name: 'Cursor', seen: ['.cursor'], file: '.cursor/mcp.json', key: 'mcpServers', skill: '.cursor/skills/wingman/SKILL.md', next: 'In Cursor turn on the "wingman" server (Settings, MCP), and say: start wingman' },
   vscode: { name: 'VS Code', seen: ['.vscode'], file: '.vscode/mcp.json', key: 'servers', more: { type: 'stdio' }, next: 'In VS Code start the "wingman" server from .vscode/mcp.json, and say in agent mode: start wingman' },
   gemini: { name: 'Gemini CLI', seen: ['.gemini', 'GEMINI.md'], file: '.gemini/settings.json', key: 'mcpServers', next: 'Start gemini in this folder, and say: start wingman' },
-  codex: { name: 'Codex', seen: ['.codex'], says: 'Codex keeps its servers in your home folder. Run this once:\n  codex mcp add wingman -- npx -y github:avivmamon/wingman.js mcp\nThen start codex in this folder, and say: start wingman' },
+  codex: { name: 'Codex', seen: ['.codex'], says: 'Codex keeps its servers in your home folder. Run this once:\n  codex mcp add wingman -- npx -y --allow-git=root github:avivmamon/wingman.js mcp\nThen start codex in this folder, and say: start wingman' },
 };
 
 const wanted = process.argv[3], names = Object.keys(AGENTS);
-if (wanted && !names.includes(wanted)) { console.error(`I know ${names.join(', ')}. For any other agent: an MCP server over stdio, started in the game's folder with "npx -y github:avivmamon/wingman.js mcp".`); process.exit(1) }
+if (wanted && !names.includes(wanted)) { console.error(`I know ${names.join(', ')}. For any other agent: an MCP server over stdio, started in the game's folder with "npx -y --allow-git=root github:avivmamon/wingman.js mcp".`); process.exit(1) }
 const here = names.filter(n => AGENTS[n].seen.some(f => existsSync(join(ROOT, f)))), chosen = wanted ? [wanted] : here.length ? here : ['claude'];
 let failed = false;
 for (const n of chosen) {

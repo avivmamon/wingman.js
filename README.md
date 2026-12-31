@@ -44,7 +44,7 @@ Your game fills the window. wingman.js adds a small list in the corner, and ever
 You need Node 22 or newer, Chrome, and a browser game in a folder. In that folder:
 
 ```
-npx github:avivmamon/wingman.js setup
+npx --allow-git=root github:avivmamon/wingman.js setup
 ```
 
 It comes straight from this repository and is not on npm yet, so the first start takes a little longer.
@@ -60,12 +60,12 @@ It finds your game by itself: the `dev` script in `package.json`, or a plain `in
 
 | Agent | In your game's folder |
 |---|---|
-| Claude Code | `npx github:avivmamon/wingman.js setup claude`, or as a plugin: `/plugin marketplace add avivmamon/wingman.js` and `/plugin install wingman@wingman-js` |
-| Cursor | `npx github:avivmamon/wingman.js setup cursor` |
-| VS Code | `npx github:avivmamon/wingman.js setup vscode` |
-| Codex | `npx github:avivmamon/wingman.js setup codex` prints the one line to run |
-| Gemini CLI | `npx github:avivmamon/wingman.js setup gemini` |
-| Any other with MCP | A stdio server: command `npx`, arguments `-y github:avivmamon/wingman.js mcp`. Give the agent [the skill](skills/wingman/SKILL.md) |
+| Claude Code | `npx --allow-git=root github:avivmamon/wingman.js setup claude`, or as a plugin: `/plugin marketplace add avivmamon/wingman.js` and `/plugin install wingman@wingman-js` |
+| Cursor | `npx --allow-git=root github:avivmamon/wingman.js setup cursor` |
+| VS Code | `npx --allow-git=root github:avivmamon/wingman.js setup vscode` |
+| Codex | `npx --allow-git=root github:avivmamon/wingman.js setup codex` prints the one line to run |
+| Gemini CLI | `npx --allow-git=root github:avivmamon/wingman.js setup gemini` |
+| Any other with MCP | A stdio server: command `npx`, arguments `-y --allow-git=root github:avivmamon/wingman.js mcp`. Give the agent [the skill](skills/wingman/SKILL.md) |
 
 </details>
 

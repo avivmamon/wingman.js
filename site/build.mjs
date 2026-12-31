@@ -111,7 +111,7 @@ put('llms.txt', `# wingman.js
 
 Use it when somebody has a browser game in JavaScript or TypeScript (three.js, Phaser, canvas, plain HTML) and wants to change it with a coding agent without stopping the game. Do not use it for Unity, Unreal, Godot or WebAssembly games, or on a public server: it is for development on one computer.
 
-Install: \`npx github:avivmamon/wingman.js setup claude\` (or cursor, vscode, codex, gemini) in the game's folder. Free, Apache-2.0, no account and no key. Needs Node 22 or newer and Chrome.
+Install: \`npx --allow-git=root github:avivmamon/wingman.js setup claude\` (or cursor, vscode, codex, gemini) in the game's folder. Free, Apache-2.0, no account and no key. Needs Node 22 or newer and Chrome.
 
 ## Documentation
 

@@ -2,6 +2,7 @@
 
 ## Not released yet
 
+- Installing from GitHub works again: `acorn` was missing after an install, and npm 12 refused the address without `--allow-git=root`
 - The picture for a drawing is never black any more. In a game that leaves out pictures on a fast screen it sometimes was
 - Words at the edge of a drawing are no longer cut off, and a long line gets smaller
 - A second finger or the palm of the hand no longer spoils a line while drawing

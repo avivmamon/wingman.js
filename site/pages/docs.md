@@ -7,7 +7,7 @@ wingman.js is a development tool. Here is how to add it to a browser game, what 
 You need [Node](https://nodejs.org) 22 or newer, Chrome, and a browser game in a folder on your computer. In that folder:
 
 ```
-npx github:avivmamon/wingman.js setup claude
+npx --allow-git=root github:avivmamon/wingman.js setup claude
 ```
 
 Put `cursor`, `vscode`, `codex` or `gemini` in place of `claude`. Without a name it takes the agent it finds. It adds one entry to that agent's MCP settings for this folder and copies the skill beside it. Nothing else is changed.
@@ -31,7 +31,7 @@ The game stands still while you write or draw. Your agent gets the picture twice
 
 In this order:
 
-1. The address you give it: `npx github:avivmamon/wingman.js http://127.0.0.1:5173/`
+1. The address you give it: `npx --allow-git=root github:avivmamon/wingman.js http://127.0.0.1:5173/`
 2. A `wingman.json` in the folder
 3. The `dev` script in `package.json`, which it starts, and whose address it reads
 4. A plain `index.html`, which it serves itself
@@ -79,14 +79,14 @@ window.wingmanGame = {
 ## Commands
 
 ```
-npx github:avivmamon/wingman.js                      start it by hand
-npx github:avivmamon/wingman.js setup [agent]        tell your agent about it
-npx github:avivmamon/wingman.js listen               what happens: notes, answers, updates
-npx github:avivmamon/wingman.js task add "text"      a task on the player's list
-npx github:avivmamon/wingman.js ready 4              the change is saved: put it into the running game
-npx github:avivmamon/wingman.js restart 4            the same, but the game has to start again for it
-npx github:avivmamon/wingman.js look                 what the player sees now
-npx github:avivmamon/wingman.js stop
+npx --allow-git=root github:avivmamon/wingman.js                      start it by hand
+npx --allow-git=root github:avivmamon/wingman.js setup [agent]        tell your agent about it
+npx --allow-git=root github:avivmamon/wingman.js listen               what happens: notes, answers, updates
+npx --allow-git=root github:avivmamon/wingman.js task add "text"      a task on the player's list
+npx --allow-git=root github:avivmamon/wingman.js ready 4              the change is saved: put it into the running game
+npx --allow-git=root github:avivmamon/wingman.js restart 4            the same, but the game has to start again for it
+npx --allow-git=root github:avivmamon/wingman.js look                 what the player sees now
+npx --allow-git=root github:avivmamon/wingman.js stop
 ```
 
 ## Settings

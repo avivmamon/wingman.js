@@ -43,9 +43,6 @@
   "dependencies": {
     "acorn": "^8.15.0"
   },
-  "bundleDependencies": [
-    "acorn"
-  ],
   "mcpName": "io.github.avivmamon/wingman.js",
   "homepage": "https://avivmamon.github.io/wingman.js",
   "repository": {

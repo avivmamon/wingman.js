@@ -7,7 +7,7 @@ description: Change a browser game while somebody plays it. Use when the user sa
 
 The player plays their game in Chrome inside Wingman and sends notes: text, a drawing on the picture, voice, video. You change the game's files, and Wingman puts the change into the running game.
 
-Use the `wingman_*` tools. Without them the same is there as commands, run in the game's folder: `npx github:avivmamon/wingman.js help`.
+Use the `wingman_*` tools. Without them the same is there as commands, run in the game's folder: `npx --allow-git=root github:avivmamon/wingman.js help`.
 
 ## Start
 

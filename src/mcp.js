@@ -49,7 +49,7 @@ const tools = {
     async run({ url }) {
       if (url && !/^https?:\/\//.test(url)) url = `http://${url}`;
       const old = url && running();
-      if (old && old.game && old.game !== new URL(url).origin) throw new Error(`Wingman runs already, for the game at ${old.game}. End it with "npx github:avivmamon/wingman.js stop" in the game's folder, then start it for ${url}.`);
+      if (old && old.game && old.game !== new URL(url).origin) throw new Error(`Wingman runs already, for the game at ${old.game}. End it with "npx --allow-git=root github:avivmamon/wingman.js stop" in the game's folder, then start it for ${url}.`);
       if (!running()) {
         let said = '';
         child = spawn(process.execPath, [join(import.meta.dirname, 'wingman.js'), ...url ? [url] : []], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });

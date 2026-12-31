@@ -13,7 +13,7 @@ export const address = s => `http://wingman.localhost:${s.port}/`;
 // 127.0.0.1 with Wingman's host name: Node does not always resolve wingman.localhost, and fetch does not let the Host be set
 export function call(name, body) {
   const session = running();
-  if (!session) return Promise.reject(new Error('No Wingman runs for this folder. Start it with: npx github:avivmamon/wingman.js'));
+  if (!session) return Promise.reject(new Error('No Wingman runs for this folder. Start it with: npx --allow-git=root github:avivmamon/wingman.js'));
   return new Promise((ok, no) => {
     const headers = { host: `wingman.localhost:${session.port}`, 'x-wingman': session.secret, 'x-wingman-agent': '1' };
     const r = request({ host: '127.0.0.1', port: session.port, path: '/wingman/api/' + name, method: body ? 'POST' : 'GET', headers, agent: false }, res => {

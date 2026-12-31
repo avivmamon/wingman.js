@@ -3,7 +3,7 @@
 wingman.js is a development tool for browser games. It sits between your game and your coding agent: you play and say what should be different, the agent edits your code, and the round goes on with the change in it. You do not leave the game to develop it. Free and open source, Apache-2.0.
 
 ```
-npx github:avivmamon/wingman.js setup
+npx --allow-git=root github:avivmamon/wingman.js setup
 ```
 
 Run it in your game's folder, then tell your agent: start wingman. It works with Claude Code, Cursor, VS Code, Codex and Gemini CLI, and with any agent that speaks MCP.

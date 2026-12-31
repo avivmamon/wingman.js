@@ -5,10 +5,10 @@ wingman.js lets you change a browser game while a person plays it. You get their
 ## Setup
 
 ```
-npx github:avivmamon/wingman.js setup claude
+npx --allow-git=root github:avivmamon/wingman.js setup claude
 ```
 
-Or add a stdio MCP server by hand, started in the game's folder: command `npx`, arguments `-y github:avivmamon/wingman.js mcp`.
+Or add a stdio MCP server by hand, started in the game's folder: command `npx`, arguments `-y --allow-git=root github:avivmamon/wingman.js mcp`.
 
 ## Tools
 

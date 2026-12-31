@@ -6,8 +6,8 @@ const what = process.argv[2];
 const HELP = `wingman.js: play your browser game, say what is wrong, and your coding agent changes it while it runs.
 
 In the game's folder:
-  npx github:avivmamon/wingman.js setup [claude|cursor|vscode|codex|gemini]   tell your agent about it, once. Then say "start wingman" to the agent
-  npx github:avivmamon/wingman.js [http://127.0.0.1:5173/]                    start it by hand, then open the address it prints in Chrome
+  npx --allow-git=root github:avivmamon/wingman.js setup [claude|cursor|vscode|codex|gemini]   tell your agent about it, once. Then say "start wingman" to the agent
+  npx --allow-git=root github:avivmamon/wingman.js [http://127.0.0.1:5173/]                    start it by hand, then open the address it prints in Chrome
 
 For the agent:
   wingman mcp                       the MCP server, over stdio
