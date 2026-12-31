@@ -8,9 +8,9 @@ You play and say what should be different. Your coding agent edits the code,<br>
 
 [Try it on the page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
 
-[![Kaplan Royal, a 3D battle royale, changing while it is played](site/media/kaplan.webp)](https://avivmamon.github.io/wingman.js/#type)
+<a href="https://avivmamon.github.io/wingman.js"><img src="site/media/hero.webp" alt="The game 2048 on the left. On the right a typed wish, make it a dark neon theme, then the lines the agent adds to style/main.css, and the running game turns dark and neon" width="840"></a>
 
-<sub><!-- film -->Answered by Claude Sonnet in 90, 27 and 21 seconds; the waiting is shown faster. Two more wishes needed a restart and are not in the film.<!-- /film --></sub>
+<sub>2048, an MIT-licensed game. Claude Sonnet needed 16 seconds in this run and 28 in the one below. The wait is cut short here.</sub>
 
 </div>
 

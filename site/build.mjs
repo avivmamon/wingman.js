@@ -130,7 +130,7 @@ put('.nojekyll', '');
 const cell = g => `<td width="50%" valign="top"><a href="${g.url}"><img src="site/media/${g.id}.webp" alt="${esc(g.name)} changing while it is played" width="100%"></a><br><b><a href="${g.url}">${esc(g.name)}</a></b> <sub>${g.licence}, ${g.stars} stars</sub><br><sub>${esc(g.what)}</sub><br><br>${g.wishes.map(([w, s, how]) => `“${esc(w)}” <b>${s} s</b>${how ? ` ${esc(how)}` : ''}`).join('<br>')}</td>`;
 const rows = []; for (let i = 0; i < games.length; i += 2) rows.push(`<tr>\n${games.slice(i, i + 2).map(cell).join('\n')}\n</tr>`);
 const readme = join(ROOT, 'README.md'), was = readFileSync(readme, 'utf8').replaceAll('\r\n', '\n');
-const is = was.replace(/(<!-- games[^>]*-->\n)[^]*?(<!-- \/games -->)/, (m, a, b) => `${a}<table>\n${rows.join('\n')}\n</table>\n${b}`).replace(/(<!-- film -->)[^]*?(<!-- \/film -->)/, (m, a, b) => a + esc(read('film.txt').trim()) + b);
+const is = was.replace(/(<!-- games[^>]*-->\n)[^]*?(<!-- \/games -->)/, (m, a, b) => `${a}<table>\n${rows.join('\n')}\n</table>\n${b}`);
 if (is !== was) writeFileSync(readme, is);
 
 // ---- files ----
