@@ -113,7 +113,7 @@ $('back').disabled = true;
 document.documentElement.dataset.live = '1';
 
 // ---- drawing on the game ----
-const added = m => { const n = sheet.marks.length; Sheet.prototype.add.call(sheet, m); if (sheet.cross && sheet.marks.length > n) say(`${m.tool === 'pen' ? 'Line' : m.tool[0].toUpperCase() + m.tool.slice(1)} added. Tab goes to your wish.`) };
+const added = m => { const n = sheet.marks.length; Sheet.prototype.add.call(sheet, m); if ((sheet.cross || m.tool === 'text' && after === 'sheet') && sheet.marks.length > n) say(`${m.tool === 'pen' ? 'Line' : m.tool[0].toUpperCase() + m.tool.slice(1)} added. Tab goes to your wish.`) };
 let drawing = false, asked = null, after = 'words', unsent = null; // unsent: what was drawn and written when the drawing was left without Send
 const sheet = new Sheet($('sheet'), (x, y, done) => {
   if (asked) written(true); // a click elsewhere keeps the words before
@@ -140,6 +140,7 @@ function open(byKey) {
   sheet.show(still); $('words').value = unsent?.words ?? '';
   if (unsent) { sheet.marks = unsent.marks.map(m => ({ ...m, points: m.points.map(([x, y]) => [x * still.width / unsent.width, y * still.width / unsent.width]) })); sheet.paint(); unsent = null } $('words').placeholder = 'A boss here';
   document.querySelector('.screen').scrollIntoView({ block: 'nearest' }); // with Send in view
+  if ($('said').classList.contains('bad')) say('');
   if (byKey) say('The arrow keys move the cross, Space starts a mark and ends it, Tab goes to your wish.')
   if (byKey) $('sheet').focus({ preventScroll: true });
   else if (matchMedia('(pointer: fine)').matches) $('words').focus({ preventScroll: true }); // on a phone the keyboard would cover the game

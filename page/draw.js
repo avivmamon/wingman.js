@@ -67,10 +67,10 @@ export class Sheet {
     for (const end of ['pointerup', 'pointercancel']) canvas.addEventListener(end, e => { if (e.pointerId === this.finger) this.up() });
     // without a mouse: the arrow keys move a cross, Space starts a mark and ends it
     canvas.addEventListener('keydown', e => this.key(e));
-    canvas.addEventListener('blur', () => { if (this.cross) { this.up(); this.cross = null; this.paint() } });
+    canvas.addEventListener('blur', () => { if (this.cross) { this.up(); this.last = this.cross; this.cross = null; this.paint() } });
   }
   show(base) {
-    this.base = base; this.marks = []; this.now = null;
+    this.base = base; this.marks = []; this.now = null; this.last = null;
     this.canvas.width = base.width; this.canvas.height = base.height;
     this.paint();
   }
@@ -94,7 +94,7 @@ export class Sheet {
     if (!this.base || !go && e.key !== ' ' && e.key !== 'Enter') return;
     e.preventDefault();
     const { width: w, height: h } = this.base, step = w / (e.shiftKey ? 16 : 64);
-    this.cross ??= [w / 2, h / 2];
+    this.cross ??= this.last ?? [w / 2, h / 2]; // where it was before the words of a text were typed
     if (go) {
       this.cross = [Math.min(w, Math.max(0, this.cross[0] + x * step)), Math.min(h, Math.max(0, this.cross[1] + y * step))];
       if (this.now?.tool === 'pen') this.now.points.push(this.cross); else if (this.now) this.now.points[1] = this.cross;
