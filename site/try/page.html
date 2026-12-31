@@ -1,0 +1,26 @@
+<main class="trypage">
+  <div class="intro"><h1>Try it in your browser</h1>
+  <p>A small game with the real interface over it, and your changes really go into its running code. <b>Only the agent is played by a script here:</b> it has no AI and knows a list of wishes, so it answers in seconds.</p></div>
+  <noscript><p><b>This page needs JavaScript.</b> The <a href="../">first page</a> has films of the same.</p></noscript>
+  <div class="bench">
+    <div class="session"><div class="frame"><iframe id="session" src="session.html" title="wingman.js over the small game Comet Run" allow="fullscreen"></iframe></div>
+      <div class="pads" role="group" aria-label="The keys of wingman.js"><button type="button" data-key="F1"><kbd>F1</kbd>Text</button><button type="button" data-key="F2"><kbd>F2</kbd>Draw</button><button type="button" data-key="F3"><kbd>F3</kbd>Voice</button><button type="button" data-key="F4"><kbd>F4</kbd>Video</button><button type="button" data-key="F8"><kbd>F8</kbd>Tasks</button><button type="button" data-key="F9"><kbd>F9</kbd>Update</button></div>
+      <p class="small">Move the ship with the mouse or the arrow keys. Press the keys on your keyboard, or the ones here.</p></div>
+    <div class="aside">
+      <h2>Wishes to start with</h2>
+      <div id="ideas">
+        <button type="button" data-say="The ship is gold and much bigger">The ship is gold and much bigger</button>
+        <button type="button" data-say="The rocks are donuts">The rocks are donuts</button>
+        <button type="button" data-draw="A boss here">Draw a circle: “A boss here”</button>
+        <button type="button" data-say="Make it neon">Make it neon</button>
+        <button type="button" data-say="Three times as many stars">Many more stars <small>needs one restart</small></button>
+        <button type="button" data-say="The rocks leave a trail of dust">A trail of dust <small>breaks at first</small></button>
+      </div>
+      <p class="small">A click types it for you. Or press F1 and use your own words: colours, sizes, speeds, animals, food, a planet, a shield.</p>
+      <div id="diff" hidden><h2>What changed in the code</h2><p class="small" id="diff-what"></p><pre tabindex="0" aria-label="The lines that changed in game.js"><code id="diff-lines"></code></pre></div>
+    </div>
+  </div>
+  <section class="honest"><div><h2>What is real here</h2><p>The interface is the same files that you install. The engine that changes the running code is too, so the score goes on, and a change that crashes comes out again.</p></div>
+  <div><h2>What is played</h2><p>The agent. Yours reads your whole project and answers any wish, and it needs longer: from 9 seconds to 1 min 43 s in our own measurements. Nothing is recorded with F3 and F4, and nothing you type leaves this page.</p></div>
+  <div><h2>With your own game</h2><div class="cmd"><code id="cmd">npx github:avivmamon/wingman.js setup</code><button type="button" data-copy="cmd">Copy</button></div><p><a href="../#setup">How to set it up</a></p></div></section>
+</main>

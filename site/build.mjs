@@ -30,7 +30,7 @@ const APP = { '@context': 'https://schema.org', '@graph': [
   { '@type': 'SoftwareApplication', '@id': `${BASE}/#app`, name: 'wingman.js', description, url: `${BASE}/`, applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux', softwareVersion: version, license: 'https://www.apache.org/licenses/LICENSE-2.0', isAccessibleForFree: true, image: `${BASE}/media/og.jpg`, softwareHelp: `${BASE}/docs/`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', url: `${BASE}/pricing/` }, sameAs: [REPO], publisher: { '@id': `${BASE}/#org` } },
   { '@type': 'Organization', '@id': `${BASE}/#org`, name: 'wingman.js', url: `${BASE}/`, logo: `${BASE}/icon.svg`, sameAs: [REPO] },
   { '@type': 'WebSite', '@id': `${BASE}/#site`, name: 'wingman.js', url: `${BASE}/`, publisher: { '@id': `${BASE}/#org` } }] };
-const NAV = [['#setup', 'Set up'], ['docs/', 'Docs'], ['agents/', 'For agents'], [REPO, 'GitHub']];
+const NAV = [['try/', 'Try it'], ['#setup', 'Set up'], ['docs/', 'Docs'], ['agents/', 'For agents'], [REPO, 'GitHub']];
 function page(path, title, about, body, { json, scripts = '' } = {}) {
   const up = '../'.repeat(path.split('/').length - 1) || './', url = `${BASE}/${path}`, link = h => /^http/.test(h) ? h : up + h;
   put(`${path}index.html`, `<!doctype html>
@@ -68,6 +68,25 @@ const first = read('src/index.html').replace('{{GAMES}}', () => cards).replace('
 // a film without JavaScript: with its picture and the bar of the browser
 const plain = first.replace(/<video [^>]*data-poster=[^>]*>.*?<\/video>/gs, v => `${v}<noscript>${v.replace(/ (id|data-start|data-loop|preload|loop)(="[^"]*")?(?=[ >])/g, '').replace('data-poster', 'preload="none" poster').replace('<video', '<video class="plain"')}</noscript>`);
 page('', 'wingman.js: vibe code your browser game while you play it', description, plain, { json: APP, scripts: '<script type="module" src="app/page.js"></script><script type="module" src="app/webmcp.js"></script>' });
+
+// ---- the page to try it: the interface and the engine of the package, with a script in place of the server and the agent ----
+{
+  const own = f => readFileSync(join(ROOT, f), 'utf8').replaceAll('\r\n', '\n'), swap = (t, ...pairs) => pairs.reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw new Error(`the page to try it: not there once: ${a}`); return t.replace(a, () => b) }, t);
+  const at = `${UNDER}/try/`;
+  // on a web site all of it has one address; on your computer the interface and the game have different ones, for safety
+  put('try/ui/wingman.js', swap(own('page/wingman.js'), ['=> [`http://127.0.0.1:${port}`, `http://localhost:${port}`]', '=> [location.origin]']));
+  put('try/ui/inside.js', swap(own('page/inside.js'), ['`http://wingman.localhost:${location.port}`', 'location.origin'], ["location.ancestorOrigins?.[0] !== WINGMAN", '!window.parent.wingmanTry']));
+  for (const f of ['wingman.css', 'draw.js', 'runtime.js']) put(`try/ui/${f}`, own(`page/${f}`));
+  put('try/ui/hot.js', swap(own('src/hot.js'), ["from 'acorn'", "from './acorn.js'"]));
+  put('try/ui/acorn.js', own('node_modules/acorn/dist/acorn.mjs'));
+  put('try/ui/record.js', read('try/record.js'));
+  for (const f of ['agent.js', 'game.js', 'page.js', 'game.html']) put(`try/${f}`, read(`try/${f}`));
+  let session = swap(own('page/wingman.html'), ['{{SECRET}}', 'none'], ['{{GAME}}', 'Comet Run'], ['{{PORT}}', '0'], ['{{PATH}}', `${at}game.html`], ['<title>', '<meta name="robots" content="noindex">\n<title>'], ['/wingman/page/wingman.css', 'ui/wingman.css'], ['<script type="module" src="/wingman/page/wingman.js"></script>', '<script src="agent.js"></script>\n<script type="module" src="ui/wingman.js"></script>']);
+  put('try/session.html', session);
+  const about = 'Try wingman.js in your browser: a small game with the real interface over it. Type or draw a wish and see it go into the running game. The agent is played by a script.';
+  page('try/', 'Try it in your browser | wingman.js', about, read('try/page.html'), { scripts: '<script type="module" src="../app/page.js"></script><script type="module" src="page.js"></script>' });
+  put('try/index.md', `# Try it in your browser\n\n${about}\n\nThe page is for people: it is a game that is played with the mouse and the keys. The interface and the engine are those of the package. The agent on it has no AI and knows a list of wishes.\n`);
+}
 
 // ---- the pages that are Markdown ----
 const mdOf = f => read(`pages/${f}.md`).replaceAll('{{REPO}}', REPO).replaceAll('{{BASE}}', BASE).replaceAll('{{VERSION}}', version).replaceAll('{{GAMES}}', `| Game | Wish | In the game after |\n|---|---|---|\n${games.flatMap(g => g.wishes.map(([w, s, how]) => `| [${g.name}](${g.url}) | ${w} | ${s} s${how ? ` ${how}` : ''} |`)).join('\n')}`);
@@ -121,7 +140,7 @@ const host = new URL(BASE).hostname, catalog = { host: { displayName: 'wingman.j
   { identifier: `urn:air:${host}:wingman:docs`, displayName: 'wingman.js documentation', type: 'text/markdown', url: `${BASE}/llms-full.txt`, description: 'The whole documentation in one file: install, commands, MCP tools, limits.', tags: ['documentation'], auth: { status: 'none' } }] };
 put('.well-known/ard.json', JSON.stringify(catalog, null, 2));
 put('.well-known/ai-catalog.json', JSON.stringify({ specVersion: '0.9', ...catalog }, null, 2));
-const all = ['', ...Object.keys(PAGES).map(p => `${p}/`)];
+const all = ['', 'try/', ...Object.keys(PAGES).map(p => `${p}/`)];
 put('robots.txt', `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\n\n${['OAI-SearchBot', 'GPTBot', 'ChatGPT-User', 'Claude-SearchBot', 'ClaudeBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended'].map(b => `User-agent: ${b}`).join('\n')}\nAllow: /\n\nSitemap: ${BASE}/sitemap.xml\nAgentmap: ${BASE}/.well-known/ard.json\n`);
 put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${all.map(p => `<url><loc>${BASE}/${p}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 put('.nojekyll', '');

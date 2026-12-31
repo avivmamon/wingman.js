@@ -10,7 +10,7 @@ const there = path => { const f = join(OUT, decodeURIComponent(path.split(/[?#]/
 const plain = h => h.replace(/<(script|style)[^]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const local = (from, href) => href.startsWith(BASE) ? href.slice(BASE.length) || '/' : /^(https?:|mailto:|data:)/.test(href) ? null : under(new URL(href, `http://x${UNDER}/${from}`).pathname);
 
-const pages = readdirSync(OUT, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html'));
+const pages = readdirSync(OUT, { recursive: true }).map(f => f.replaceAll('\\', '/')).filter(f => f.endsWith('.html') && !/^try\/(session|game)\.html$/.test(f)); // those two are shown inside of another
 for (const f of pages) {
   const h = read(f);
   for (const [, href] of h.matchAll(/(?:href|src|poster)="([^"]+)"/g)) { const p = local(f, href); if (p) ok(there(p), `${f}: ${href} does not exist`) }

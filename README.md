@@ -6,7 +6,7 @@
 
 A development tool for browser games. You play and say what should change.<br>Your coding agent edits your code, and you keep playing.
 
-[Web page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
+**[Try it in your browser](https://avivmamon.github.io/wingman.js/try/)** · [Web page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
 
 <a href="https://avivmamon.github.io/wingman.js"><img src="site/media/hero.webp" alt="The real window: the game 2048 with the list of wingman.js in its corner. A wish is typed in the line at the bottom, make it a dark neon theme, the list shows the agent at work, and the running game turns dark and neon" width="100%"></a>
 

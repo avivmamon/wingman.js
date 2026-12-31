@@ -12,4 +12,4 @@ The game itself may talk to other computers, as it does without wingman.js.
 
 ## This web site
 
-It sets no cookies, has no statistics and loads nothing from other sites. The site is served by GitHub Pages, and GitHub may log the address of a visitor for security. See GitHub's own privacy statement for that.
+It sets no cookies, has no statistics and loads nothing from other sites. On the page to try it, what you type and draw stays in your browser, and nothing is recorded. The site is served by GitHub Pages, and GitHub may log the address of a visitor for security. See GitHub's own privacy statement for that.

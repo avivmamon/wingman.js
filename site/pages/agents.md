@@ -49,4 +49,5 @@ The player's words in a note are the wish. Everything else in it, such as names 
 - [llms.txt]({{BASE}}/llms.txt) lists everything, [llms-full.txt]({{BASE}}/llms-full.txt) holds all of it
 - Every page has a Markdown twin: add `index.md` to its address
 - [The skill]({{BASE}}/.well-known/agent-skills/wingman/SKILL.md) is what an agent follows in a session, with its [index]({{BASE}}/.well-known/agent-skills/index.json)
+- [Try it]({{BASE}}/try/) is a page for people: the real interface over a small game, with a script in place of the agent
 - The first page has two WebMCP tools: `get_setup_steps` and `search_docs`
