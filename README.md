@@ -8,9 +8,9 @@ A development tool for browser games. You play and say what should change.<br>Yo
 
 [Web page](https://avivmamon.github.io/wingman.js) · [Documentation](https://avivmamon.github.io/wingman.js/docs/) · [For agents](https://avivmamon.github.io/wingman.js/agents/)
 
-<a href="https://avivmamon.github.io/wingman.js"><img src="site/media/hero.webp" alt="The game 2048 on the left. On the right a typed wish, make it a dark neon theme, then the lines the agent adds to style/main.css, and the running game turns dark and neon" width="840"></a>
+<a href="https://avivmamon.github.io/wingman.js"><img src="site/media/hero.webp" alt="The real window: the game 2048 with the list of wingman.js in its corner. A wish is typed in the line at the bottom, make it a dark neon theme, the list shows the agent at work, and the running game turns dark and neon" width="100%"></a>
 
-<sub>2048, an MIT-licensed game. Claude Sonnet needed 16 seconds in this run and 28 in the one below. The wait is cut short here.</sub>
+<sub>The real window, with nothing added: 2048, an MIT-licensed game, and wingman.js over it. Claude Sonnet needed 16 seconds in this run and 28 in the one below. The wait is cut short here.</sub>
 
 </div>
 
@@ -23,6 +23,21 @@ A development tool for browser games. You play and say what should change.<br>Yo
 - **Your own files.** Every wish ends as a normal change in your source code. Read the diff, commit it or throw it away.
 - **Your own agent.** Claude Code, Cursor, VS Code, Codex, Gemini CLI, or any other with MCP.
 - **Nothing to ship.** It runs beside your dev server and adds nothing to your game. Your players never see it.
+
+## What you see
+
+Your game fills the window. wingman.js adds a small list in the corner, and everything else comes only when you press its key. These are pictures from real sessions.
+
+**<kbd>F2</kbd> Draw on the game.** The tools are at the top, your wish goes in the line at the bottom.
+
+<img src="site/media/tools.webp" alt="The drawing mode over a standing 3D game. At the top the bar Pen, Circle, Arrow, Text, three colours and Undo. A crown, a red circle and an arrow are drawn on the player. At the bottom the line with the wish and the buttons Talk, Send and X" width="100%">
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="site/media/asks.webp" alt="The list in the corner of the game: how many changes are in today, what the agent is doing, the keys F1 to F9, a question with three answers, and three wishes with their state" width="100%"><br><b>The list in the corner</b><br>What your agent does right now, the keys, and how far each wish is. When the agent has a question, you answer with one key.</td>
+<td width="50%" valign="top"><img src="site/media/list.webp" alt="The open list at the side of the game: wishes that are ready, in work, waiting and in the game, with the buttons Stop, Do first, Take back and Remove" width="100%"><br><b><kbd>F8</kbd> All your wishes</b><br>Send as many as you like. Put one first, stop one, or take one back out of the game.</td>
+</tr>
+</table>
 
 ## Start
 
