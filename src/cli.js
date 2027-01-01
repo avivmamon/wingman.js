@@ -19,6 +19,7 @@ For the agent:
   wingman ask "question" "a" "b"    a question to the player
   wingman tell "text"               a notice over the game
   wingman look                      what the player sees now
+  wingman helpers bays 3            a git worktree for each helper; then start, status, clash, take, back, end
   wingman board | stop`;
 const WORDS = ['task', 'ready', 'restart', 'ask', 'tell', 'wait', 'usage', 'models', 'look', 'board', 'stop'];
 
@@ -29,5 +30,6 @@ else if (what === undefined || what === 'start' || /^https?:/.test(what)) await 
 else if (what === 'mcp') await import('./mcp.js');
 else if (what === 'setup') await import('./setup.js');
 else if (what === 'listen') await import('./listen.js');
+else if (what === 'helpers') { process.argv.splice(2, 1); await import('./helpers.js') }
 else if (WORDS.includes(what)) await import('./say.js');
 else { console.error(`There is no "${what}".\n\n${HELP}`); process.exit(1) }

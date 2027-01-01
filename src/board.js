@@ -1,12 +1,14 @@
 // Where Wingman keeps its things, the board, and the events for the chat.
-import { appendFileSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 // the game's folder: the one it is started in
 export const ROOT = resolve(process.env.WINGMAN_ROOT || '.');
 // beside the game, so that nothing of it gets into the game's repository
-export const DATA = resolve(process.env.WINGMAN_DATA || join(ROOT, '..', `.wingman-${basename(ROOT)}`));
+// A helper's worktree lies in it, and speaks to the same Wingman.
+const above = /^(.*)[\\/]bays[\\/]\d+$/.exec(ROOT)?.[1];
+export const DATA = resolve(process.env.WINGMAN_DATA || (above && existsSync(join(above, 'board.json')) ? above : join(ROOT, '..', `.wingman-${basename(ROOT)}`)));
 export const slashes = p => p.replaceAll('\\', '/');
 export const oneLine = (s, most = 500) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, most);
 

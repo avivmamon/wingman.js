@@ -9,10 +9,10 @@ import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { DATA } from './board.js';
 
-const HEAR = join(dirname(fileURLToPath(import.meta.url)), 'hear.py'), OFF = process.env.WINGMAN_EARS === 'off';
+export const HEAR = join(dirname(fileURLToPath(import.meta.url)), 'hear.py'), OFF = process.env.WINGMAN_EARS === 'off';
 
 /** What starts it on this computer: Python and model in DATA. */
-function pc() {
+export function pc() {
   const home = process.env.WINGMAN_EARS || DATA;
   const python = join(home, process.platform === 'win32' ? 'python/Scripts/python.exe' : 'python/bin/python'), model = join(home, 'models/turbo');
   return !OFF && existsSync(python) && existsSync(join(model, 'model.bin')) ? [python, [HEAR, model]] : null;
@@ -41,17 +41,36 @@ function engine([command, args], longest, changed) {
   return e;
 }
 
-/** `on(state)`: 'loading', 'ready' or 'off'. */
-export function makeEars(on, start = pc(), longest = 90000) {
-  let e = null;
-  const begin = () => { e = start && engine(start, longest, () => on(e.state)); if (e) on('loading') };
-  begin();
+/** `on(state)`: 'loading', 'ready' or 'off'. `places`: who writes it down, { start: [command, arguments], longest: ms }, the best one first.
+ *  The next one is only started while those before it do not answer, and ends when one of them is back. */
+export function makeEars(on, places = [{ start: pc(), longest: 90000 }]) {
+  places = OFF ? [] : places.filter(p => p?.start);
+  const all = places.map(() => null);
+  let over = false, was = 'off';
+  const alive = e => !!e && e.state !== 'off', begin = i => { all[i] = engine(places[i].start, places[i].longest ?? 90000, changed) };
+  function changed() {
+    if (over) return;
+    const ready = all.findIndex(e => e?.state === 'ready');
+    if (ready >= 0) all.forEach((e, i) => { if (i > ready && e) { all[i] = null; e.stop() } });
+    else if (!all.some(alive) && all.includes(null)) begin(all.indexOf(null));
+    const now = ready >= 0 ? 'ready' : all.some(alive) ? 'loading' : 'off';
+    if (now !== was) on(was = now);
+  }
+  changed();
   return {
     /** What is said in a .wav; '' when nothing is, null when it could not be told. */
     async hear(path) {
-      if (start && e.state === 'off') begin();
-      return e ? e.hear(await readFile(path)) : null;
+      const wav = await readFile(path), away = [];
+      let text = null;
+      for (let i = 0; i < places.length && text === null && !over; i++) {
+        // the last one is waited for; the others are asked again for the next recording
+        if (!alive(all[i])) { if (i < places.length - 1) { away.push(i); continue } begin(i) }
+        text = await all[i].hear(wav);
+        if (!alive(all[i])) away.push(i);
+      }
+      if (!over) { for (const i of away) if (!alive(all[i]) && i < places.length - 1) begin(i); changed() }
+      return text;
     },
-    stop() { e?.stop() },
+    stop() { over = true; for (const e of all) e?.stop() },
   };
 }
