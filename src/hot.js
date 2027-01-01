@@ -42,7 +42,8 @@ function words(node) {
 }
 
 /** Notes that a function runs: 1 while the page loads, 2 after that. What ran only while loading may have run once and for all. */
-const ran = slot => `if(!(${slot}>1))${slot}=globalThis.__wingman?.now||1;`;
+// by its bare name: through globalThis a browser looks it up anew each time, and a page that calls much while it loads took twice as long
+const ran = slot => `if(!(${slot}>1))${slot}=typeof __wingman=='undefined'?1:__wingman.now||1;`;
 /** What is known of it when something takes its place. */
 const wasIn = slot => `typeof ${slot}=='undefined'?0:${slot}`;
 const META = '$w_meta';
