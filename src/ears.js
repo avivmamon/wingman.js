@@ -15,7 +15,7 @@ export const HEAR = join(dirname(fileURLToPath(import.meta.url)), 'hear.py'), OF
 export function pc() {
   const home = process.env.WINGMAN_EARS || DATA;
   const python = join(home, process.platform === 'win32' ? 'python/Scripts/python.exe' : 'python/bin/python'), model = join(home, 'models/turbo');
-  return !OFF && existsSync(python) && existsSync(join(model, 'model.bin')) ? [python, [HEAR, model]] : null;
+  return !OFF && existsSync(python) && ['model.bin', 'weights.safetensors'].some(f => existsSync(join(model, f))) ? [python, [HEAR, model]] : null;
 }
 
 /** One running hear.py. `changed()` is called when it is ready and when it has ended. */

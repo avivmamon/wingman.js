@@ -1,12 +1,12 @@
 // Who writes a voice down: the first place that answers, with stand-ins. No model, no net.
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 process.env.WINGMAN_DATA = mkdtempSync(join(tmpdir(), 'ears-test-'));
-const { makeEars } = await import('../src/ears.js');
+const { makeEars, pc } = await import('../src/ears.js');
 const box = process.env.WINGMAN_DATA, wav = join(box, 'a.wav'), sleep = ms => new Promise(r => setTimeout(r, ms));
 writeFileSync(wav, 'RIFF of a kind');
 /** A hear.py that says its name; `extra` runs first, `on` for each recording. */
@@ -51,5 +51,11 @@ check('one place alone is asked again after it has ended', { near: fake('near', 
 check('neither: off, and no text', { far: null, near: null }, async (ears, states) => {
   assert.equal(await ears.hear(wav), null);
   assert.deepEqual(states, []);
+});
+test('a model is found on Windows, Linux and a Mac, and nothing starts without one', () => {
+  const python = join(box, 'python', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python'), model = join(box, 'models/turbo');
+  mkdirSync(join(python, '..'), { recursive: true }); mkdirSync(model, { recursive: true }); writeFileSync(python, '');
+  assert.equal(pc(), null);
+  for (const f of ['model.bin', 'weights.safetensors']) { writeFileSync(join(model, f), ''); assert.equal(pc()[0], python); rmSync(join(model, f)) }
 });
 after(() => rmSync(box, { recursive: true, force: true }));
