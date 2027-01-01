@@ -12,6 +12,7 @@ import { makeProxy } from './proxy.js';
 import { makeEars } from './ears.js';
 import { makeGame } from './game.js';
 import { makeUpdates } from './update.js';
+import { about, loadPlugin } from './plugin.js';
 
 /** The first free one from 8830 on, so that two games can be played side by side; WINGMAN_PORT is taken as it is. */
 async function freePort() {
@@ -37,12 +38,19 @@ const STATUS = ['waiting', 'working', 'checking', 'ready', 'in', 'back', 'asked'
 
 const wingman = makeBoard();
 const { board } = wingman;
-const ears = makeEars(state => { board.ears = state; wingman.change() });
+let game, plugin;
+try { plugin = await loadPlugin(line => wingman.emit(line)); game = makeGame(PORT, plugin) } catch (e) { console.error(e.message); process.exit(1) }
+const ears = makeEars(state => { board.ears = state; wingman.change() }, plugin.ears);
 const notes = makeNotes(wingman, ears);
-let game;
-try { game = makeGame(PORT) } catch (e) { console.error(e.message); process.exit(1) }
-const updates = makeUpdates(wingman, seats, game);
-const proxy = makeProxy(game, host => updates.seat(host), updates, Object.values(seats));
+const updates = makeUpdates(wingman, seats, game, plugin);
+const proxy = makeProxy(game, host => updates.seat(host), updates, Object.values(seats), plugin);
+{ // what the page has to know of the game
+  const { online, keys } = about();
+  board.online = online === true; // others play on in it: nothing stands still while the player writes
+  board.carries = plugin.carries === true;
+  board.keys = Object.fromEntries(Object.entries(keys ?? {}).filter(([k]) => k === 'F5').map(([k, v]) => [k, oneLine(v, 12)])); // the one key that is free
+}
+const games = () => plugin.games?.() ?? [{ name: game.name, path: game.path }];
 
 const same = key => typeof key === 'string' && key.length === secret.length && timingSafeEqual(Buffer.from(key), Buffer.from(secret));
 const list = v => Array.isArray(v) ? v : [];
@@ -104,7 +112,7 @@ const api = {
     wingman.change();
     return {};
   },
-  take: () => ({ plan: updates.take() }),
+  take: async b => ({ plan: await updates.take(String(b.url ?? '')) }),
   taken(b) { updates.taken(b.ok === true, oneLine(b.error), b); return {} },
   /** What the owner sent for this task. */
   given: b => notes.given((wingman.task(b.task) ?? no(404, 'no such task')).from) || no(404, 'nothing was sent for it'),
@@ -200,7 +208,7 @@ async function handleApi(req, res, url) {
 const own = join(import.meta.dirname, '../page');
 const TYPES = { js: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8' };
 
-function page(req, res) {
+function page(req, res, game) {
   const file = join(own, 'wingman.html');
   let html = existsSync(file) ? readFileSync(file, 'utf8') : '<!doctype html><head><meta charset="utf-8"><title>Wingman</title></head><body>wingman.html is missing</body>';
   for (const [name, value] of [['SECRET', secret], ['GAME', game.name], ['PORT', PORT], ['PATH', game.path]]) html = html.replaceAll(`{{${name}}}`, () => String(value).replace(/[&<"]/g, c => `&#${c.charCodeAt()};`));
@@ -222,7 +230,10 @@ async function handle(req, res) {
     if (path === '/wingman' || path.startsWith('/wingman/')) return send(res, 404, 'not here', 'text/plain');
     return proxy.web(req, res);
   }
-  if (path === '/') return page(req, res);
+  if (path === '/' && games().length < 2) return page(req, res, games()[0]);
+  const chosen = plugin.games && games().find(g => path === `/wingman/${encodeURIComponent(g.name)}`);
+  if (chosen) return page(req, res, chosen);
+  if (path === '/') return send(res, 200, `<!doctype html><meta charset="utf-8"><title>Wingman</title><h1>Wingman</h1><ul>${games().map(g => `<li><a href="/wingman/${encodeURIComponent(g.name)}">${g.name.replace(/[&<"]/g, c => `&#${c.charCodeAt()};`)}</a></li>`).join('')}</ul>`, 'text/html; charset=utf-8');
   if (path.startsWith('/wingman/api/')) return handleApi(req, res, url);
   const file = /^\/wingman\/(?:page\/)?([a-z][a-z0-9-]*)\.(js|css)$/.exec(path);
   if (file && existsSync(join(own, `${file[1]}.${file[2]}`))) return send(res, 200, readFileSync(join(own, `${file[1]}.${file[2]}`)), TYPES[file[2]]);
@@ -267,6 +278,7 @@ try {
   await listen('::1').catch(() => console.error('not on ::1'));
   writeWhole(session, JSON.stringify({ port: PORT, secret, pid: process.pid, root: slashes(ROOT), game: game.origin }));
   await game.start();
+  if (board.game && !games().some(g => g.name === board.game)) board.game = null;
   console.log(`Wingman: ${HOME}/   open it in Chrome and play\n  game   ${game.how}\n  notes  ${slashes(DATA)}`);
 } catch (e) {
   console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is taken. Choose another with WINGMAN_PORT.` : e.message);

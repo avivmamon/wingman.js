@@ -6,10 +6,15 @@ import { bare, split } from './html.js';
 
 const sleep = ms => new Promise(r => setTimeout(r, ms)), clean = url => url.replace(/[?#].*/, '');
 
-export function makeUpdates(wingman, seats, game) {
+export function makeUpdates(wingman, seats, game, plugin = {}) {
   const { board } = wingman, names = Object.keys(seats);
   const pages = {}; // seat -> { files: address -> { url, text }, fresh }
-  let current = names[0], busy = false, next = null;
+  let current = names[0], busy = false, next = null, sent = null;
+  const on = {}; // seat -> its server, when that is not the one everybody has
+  const at = seat => on[seat] ?? game.main ?? game;
+  /** What was made ready does not go in. */
+  const forget = () => { next?.server?.stop(); if (next) plugin.taken?.(false); next = null; for (const n of names) delete on[n] };
+  const mine = () => plugin.games?.().find(g => g.name === board.game) ?? game;
   const queued = new Set();
   const set = u => { Object.assign(board.update, u); wingman.change() };
   const mark = (ids, status) => { for (const id of ids) { const t = wingman.task(id); if (t && t.status !== status) wingman.step(t, { status }) } };
@@ -18,7 +23,12 @@ export function makeUpdates(wingman, seats, game) {
   /** What the dev server gives out now for all that the page has. */
   async function now(page) {
     const out = new Map();
-    await Promise.all([...page.files].map(async ([path, { url, css, html }]) => out.set(path, await game.read(url, css ? 'text/css,*/*' : html ? 'text/html' : undefined))));
+    if (plugin.read) {
+      const got = await plugin.read([...page.files.values()].map(f => f.url));
+      for (const [path, f] of page.files) out.set(path, got.get(f.url) ?? f.text);
+      return out;
+    }
+    await Promise.all([...page.files].map(async ([path, { url, css, html }]) => out.set(path, await game.read(at(current), url, css ? 'text/css,*/*' : html ? 'text/html' : undefined))));
     return out;
   }
 
@@ -37,31 +47,50 @@ export function makeUpdates(wingman, seats, game) {
     try {
       const page = pages[current];
       if (!page) throw new Error('the game is not open');
+      forget();
       set({ state: 'building', kind: null, tasks, error: null });
+      const t0 = Date.now(), more = await plugin.change?.({ game: board.game }) ?? {};
+      sent = more.sent ?? null;
+      sent?.catch?.(() => {}); // whoever needs it hears of it
       // the dev server sees a changed file a moment after it is written
       let texts, changed = [];
-      for (let i = 0; i < 6 && !changed.length; i++) {
-        await sleep(i ? 300 : 120);
+      for (let i = 0; i < (plugin.read ? 1 : 6) && !changed.length; i++) {
+        if (!plugin.read) await sleep(i ? 300 : 120);
         texts = await now(page);
         changed = [...page.files].filter(([path, f]) => texts.get(path) !== f.text).map(([path, f]) => ({ url: path, before: f.text, after: texts.get(path), css: f.css, classic: f.classic, html: f.html }));
       }
-      if (!changed.length) {
+      if (more.nothing || !changed.length && !more.reload && !more.server && !anew) {
+        plugin.taken?.(true);
         mark(tasks, 'in');
         set({ state: 'none', kind: null, tasks: [] });
         return wingman.emit(`tasks ${tasks.join(' ')}: nothing that the running page uses has changed since the last update. If that one does not show, it changed something that runs only at the start: use restart`);
       }
       const code = f => !f.css && !f.html, scripts = changed.filter(code), all = new Map([...texts].filter(([p]) => code(page.files.get(p)))), classic = new Set([...page.files].filter(([, f]) => f.classic).map(([p]) => p));
       const written = changed.find(c => c.html && bare(c.before) !== bare(c.after));
-      const p = anew ? { ok: false, why: 'the agent says so' } : written ? { ok: false, why: `what stands in the page ${written.url} has changed` } : plan(scripts, all, page.fresh, classic);
+      const p = anew ? { ok: false, why: 'the agent says so' } : more.reload ? { ok: false, why: more.reload } : written ? { ok: false, why: `what stands in the page ${written.url} has changed` } : plan(scripts, all, page.fresh, classic);
       anew = false;
       const styles = changed.filter(c => c.css).map(c => ({ url: c.url, css: c.after }));
       for (const c of changed.filter(c => c.html)) { const old = split(c.before).styles; split(c.after).styles.forEach((css, i) => { if (css !== old[i]) styles.push({ url: `#style${i}`, css }) }) }
       next = p.ok ? { kind: 'hot', styles, steps: p.steps, undo: back(scripts, all, p.fresh, classic), texts: new Map(changed.map(c => [c.url, c.after])), fresh: p.fresh, made: p.made } : { kind: 'page' };
+      next.sent = sent;
+      if (more.server) {
+        // it is up already when the player gets to it
+        next.server = game.plugged(await more.server());
+        next.kind = p.ok && plugin.join ? 'line' : 'server';
+        if (queued.size) return void (board.update.tasks = tasks); // the next one comes at once and has all of this too
+      }
+      if (next.kind !== 'hot') await sent;
+      next.page = page;
+      // loaded anew meanwhile: what it has now is another text
+      if (pages[current] !== page) { for (const id of tasks) queued.add(id); return }
+      if (plugin.change) console.log(`tasks ${tasks.join(' ')}: ${next.kind}, made ready in ${Date.now() - t0} ms`);
       mark(tasks, 'ready');
       set({ state: 'ready', kind: next.kind, why: p.why ?? '', tasks, error: null, to: git('rev-parse', 'HEAD')?.trim() ?? '' });
-      wingman.emit(`update ready: ${next.kind}, tasks ${tasks.join(' ')}${p.why ? `. It starts the game again, because ${p.why}` : ''}`);
+      wingman.emit(plugin.carries && next.kind !== 'hot' ? `update goes in by itself: ${next.kind}, tasks ${tasks.join(' ')}${p.why ? `. The page is loaded anew behind the game, because ${p.why}` : ''}`
+        : `update ready: ${next.kind}, tasks ${tasks.join(' ')}${p.why ? `. It starts the game again, because ${p.why}` : ''}`);
     } catch (e) {
       board.update.tasks = tasks;
+      forget();
       fail(e.message);
     } finally {
       busy = false;
@@ -71,6 +100,9 @@ export function makeUpdates(wingman, seats, game) {
 
   return {
     seat: host => names.find(n => seats[n] === 'http://' + host) || current,
+    at,
+    /** The files of the newest update are where the server gives them out. */
+    sent: async () => { try { await sent } catch { /* said already */ } },
     /** A page begins to load in this seat. */
     loaded(seat) { pages[seat] = { files: new Map(), fresh: new Map() }; if (board.update.state !== 'taking') current = seat },
     served(seat, url, text, { classic = false, html = false } = {}) {
@@ -83,24 +115,43 @@ export function makeUpdates(wingman, seats, game) {
       queued.delete(id);
       if (board.update.state !== 'ready' || !board.update.tasks.includes(id)) return;
       const rest = board.update.tasks.filter(t => t !== id);
-      next = null;
+      forget();
       set({ state: 'none', kind: null, tasks: [], error: null });
       mark(rest, 'checking');
       if (rest.length) wingman.emit(`tasks ${rest.join(' ')} were ready together with it: say ready again when it is out`);
     },
     /** Wingman's page was loaded anew: the game with it, so all that was ready is in. */
-    reloaded() { if (board.update.state !== 'none') { mark(board.update.tasks, 'in'); next = null; Object.assign(board.update, { state: 'none', kind: null, tasks: [], error: null }) } },
-    take() {
+    reloaded() {
+      // the page that took it is gone, or it was not ready yet: nothing of that is in
+      if (board.update.state === 'building' || plugin.change && (next?.server || !next) && board.update.state !== 'none') { for (const n of names) delete on[n]; if (board.update.state === 'taking') set({ state: 'ready' }); return }
+      if (board.update.state !== 'none') { if (next) plugin.taken?.(true); mark(board.update.tasks, 'in'); next = null; Object.assign(board.update, { state: 'none', kind: null, tasks: [], error: null }) }
+    },
+    /** `url`: where the player is in the game. */
+    async take(url = '') {
       if (board.update.state !== 'ready' || !next) return null;
+      if (next.page && next.page !== pages[current]) { for (const id of board.update.tasks) queued.add(id); prepare(); return null }
       set({ state: 'taking' });
       if (next.kind === 'hot') return { kind: 'hot', patches: { steps: next.steps, styles: next.styles, undo: next.undo } };
-      return { kind: 'page', seat: seats[names.find(n => n !== current)], url: game.path };
+      try {
+        const server = (next.server ?? at(current)).server, go = { server, game: board.game, url };
+        if (next.kind === 'line') {
+          const to = await plugin.join(go);
+          if (to) { on[current] = next.server; return { kind: 'line', patches: { steps: next.steps, styles: next.styles, undo: [] }, to } }
+          next.kind = 'server'; set({ kind: 'server' });
+        }
+        await next.sent;
+        const seat = names.find(n => n !== current);
+        if (next.server) on[seat] = next.server;
+        return { kind: next.kind, seat: seats[seat], url: await plugin.url?.(go) ?? mine().path };
+      } catch (e) { forget(); fail(e.message); return null }
     },
     taken(ok, error, { hot, broke, whole, later = [], partly = [] } = {}) {
       const u = board.update;
       if (u.state !== 'taking') return;
       if (ok) {
-        if (next.kind === 'page') current = names.find(n => n !== current);
+        if (next.server) { const old = game.main; game.main = next.server; for (const n of names) delete on[n]; old?.stop() }
+        plugin.taken?.(true);
+        if (/page|server/.test(next.kind)) current = names.find(n => n !== current);
         else {
           const page = pages[current];
           for (const [path, text] of next.texts) page.files.get(path).text = text;
@@ -120,16 +171,17 @@ export function makeUpdates(wingman, seats, game) {
         // out again, so the page has what it had: the next `ready` is compared with that
         pages[current].fresh = next.fresh;
         const tasks = u.tasks;
-        next = null;
+        forget();
         mark(tasks, 'working');
         set({ state: 'none', kind: null, tasks: [], error: null, why: '' });
         wingman.emit(`update taken out again: tasks ${tasks.join(' ')}, because the game failed with it: ${oneLine(broke, 400)}`);
       } else if (hot === false || broke) {
         // part of it may be in: only a page loaded anew is sure to be whole
-        next = { kind: 'page' };
-        set({ state: 'ready', kind: 'page', why: error });
-        wingman.emit(`it did not go into the running game (${error}): the player can start the game again with F9`);
-      } else fail(error || 'the page could not take it');
+        delete on[current];
+        next = { kind: next.server ? 'server' : 'page', server: next.server, sent: next.sent };
+        set({ state: 'ready', kind: next.kind, why: error });
+        wingman.emit(`it did not go into the running game (${error}): ${plugin.carries ? 'the page is loaded anew behind it' : 'the player can start the game again with F9'}`);
+      } else { forget(); fail(error || 'the page could not take it') }
       prepare();
     },
   };

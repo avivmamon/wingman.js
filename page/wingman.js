@@ -16,7 +16,7 @@ export const open = board => (board?.questions || []).filter(q => q.answer === u
 export function badge(board, loading) {
   const lines = [], asked = open(board).length;
   if (loading) lines.push(loading === 'loaded' ? 'F9  Update now' : 'Loading update');
-  else if (board?.update?.state === 'ready') lines.push(board.update.kind === 'page' ? 'F9  Update: starts the game again' : 'F9  Update ready');
+  else if (board?.update?.state === 'ready') lines.push(board.update.kind === 'page' && !board.carries ? 'F9  Update: starts the game again' : 'F9  Update ready');
   else if (board?.update?.state === 'failed') lines.push('F8  Update failed');
   if (asked) lines.push(asked === 1 ? 'F8  A question' : `F8  ${asked} questions`);
   if (board?.waiting?.on) lines.push('F8  The agent waits');
@@ -55,6 +55,8 @@ export function stats(board, now) {
   if (sum('plus') + sum('minus')) out.push([`+${sum('plus')} \u2212${sum('minus')}`, 'lines']);
   return out;
 }
+/** A moment to change the page in: not in a fight, not while the game says no. */
+export const calm = s => !s || !s.shooting && !s.busy;
 export const hotDone = reply => !!reply && reply.ok === true && !(reply.missed || []).length;
 
 const LONGEST = 60, LOAD = 180000;
@@ -66,7 +68,7 @@ function start() {
   // the times a test makes shorter
   const wait = { load: LOAD, longest: LONGEST, ...window.__wingmanTimes };
   let board = { tasks: [], questions: [], update: { state: 'none' }, waiting: {}, usage: {}, ears: 'off' };
-  let current = null, coming = null, mode = null, held = false, panel = false, taking = false, comingReady = false, serial = 0;
+  let current = null, coming = null, mode = null, held = false, panel = false, taking = false, comingReady = false, now = null, serial = 0;
   const asks = new Map(), loads = new Map();
   const records = import('./record.js').then(m => m.makeRecorder({
     secret: SECRET,
@@ -141,13 +143,13 @@ function start() {
     }
     if (m.t === 'mouse' && m.on) $('go').hidden = true;
     if (m.t === 'key' && Object.hasOwn(KEYS, m.code)) { $('go').hidden = true; press(m.code) }
-    if ((m.t === 'hello' || m.t === 'ready') && held) send(current, 'hold', { on: true });
+    if ((m.t === 'hello' || m.t === 'ready') && held) send(current, 'hold', { on: true, pause: !board.online });
   });
   const toGame = () => { current.focus(); current.contentWindow?.focus() };
   /** The game gets no keys and no mouse while the owner draws, writes or reads the panel; the match goes on. */
   function hold() {
     const on = !!mode || panel;
-    if (on !== held) { held = on; send(current, 'hold', { on }) }
+    if (on !== held) { held = on; send(current, 'hold', { on, pause: !board.online }) }
   }
 
   // ---- Wingman ----
@@ -197,7 +199,7 @@ function start() {
     $('hud').hidden = panel || shooting;
     if ($('hud').hidden) return;
     const ready = board.update?.state === 'ready' && !coming, ask = open(board).length || board.waiting?.on;
-    $('keys').replaceChildren(...Object.entries(LABELS).map(([k, text]) => {
+    $('keys').replaceChildren(...Object.entries({ ...LABELS, ...board.keys }).sort(([a], [b]) => a.slice(1) - b.slice(1)).map(([k, text]) => {
       const e = el('span', k === 'F9' && ready || k === 'F8' && ask ? 'now' : '');
       e.append(el('b', '', k), text);
       return e;
@@ -255,7 +257,7 @@ function start() {
       list.push(card('call question', el('p', '', q.text), row));
     }
     if (coming) list.push(card('', el('p', '', 'Loading the update. Play on.')));
-    else if (u.state === 'ready') list.push(card('call update', el('p', '', u.kind === 'page' ? 'Update ready. It starts the game again.' : 'Update ready'), u.why ? el('small', '', u.why) : '', button('Take it  (F9)', take)));
+    else if (u.state === 'ready') list.push(card('call update', el('p', '', u.kind === 'page' && !board.carries ? 'Update ready. It starts the game again.' : 'Update ready'), u.why ? el('small', '', u.why) : '', button('Take it  (F9)', take)));
     else if (u.state === 'building') list.push(card('', el('p', '', 'Building an update')));
     else if (u.state === 'failed') list.push(card('', el('p', '', 'Update failed'), el('small', '', u.error)));
     for (const t of sorted(board.tasks)) {
@@ -582,9 +584,21 @@ function start() {
   $('auto').checked = localStorage.getItem(AUTO) !== 'off';
   $('auto').onchange = () => { localStorage.setItem(AUTO, $('auto').checked ? 'on' : 'off'); byItself() };
   // a page that is not looked at makes no pictures, so a game in it never gets ready
-  function byItself() { if ($('auto').checked && !document.hidden && board.update?.kind === 'hot') take() }
+  function byItself() { if ($('auto').checked && !document.hidden && (board.carries || board.update?.kind === 'hot')) take() }
+  /** Until it is a good moment; F9 is one. `light`: over in the blink of an eye, so it may come while the player writes. */
+  async function calmly(light) {
+    let go = !board.carries || !$('auto').checked;
+    now = () => { go = true };
+    while (!go) {
+      const s = await state(0, true);
+      if (light ? !s?.shooting : !mode && !panel && !rec && !document.hidden && calm(s)) break;
+      await new Promise(r => setTimeout(r, 200));
+    }
+    now = null;
+  }
   document.addEventListener('visibilitychange', byItself);
   async function take() {
+    if (now) return now();
     if (taking || board.update?.state !== 'ready') return;
     taking = true;
     const what = (board.tasks || []).filter(t => board.update.tasks?.includes(t.id)).map(t => t.text).join(', ').slice(0, 120);
@@ -592,11 +606,13 @@ function start() {
       const url = (await state(0, true))?.url; // which match: the practice range is one of its own
       let { plan, ...plain } = await api('take', { url });
       plan ||= plain;
+      if (!plan?.kind) return; // it is made anew, or Wingman has said already what went wrong
       if (plan.kind === 'hot') {
         // the game stands still while one writes: then nothing would be called, and nobody could tell whether it shows
-        while (mode || panel) await new Promise(r => setTimeout(r, 200));
+        while (!board.online && (mode || panel)) await new Promise(r => setTimeout(r, 200));
         const reply = await ask(current, 'swap', { patches: plan.patches }, 'swapped', 10000);
-        if (hotDone(reply)) {
+        // what ran only while the page loaded will not run again: a page that brings the player over is loaded anew for it
+        if (hotDone(reply) && !(board.carries && reply.once?.length)) {
           await api('taken', { ok: true, later: reply.later, called: reply.called, partly: reply.partly });
           return toast(`${what ? `In: ${what}` : 'Updated'}${reply.later?.length ? ' (shows when it is next used)' : ''}`, 3500);
         }
@@ -605,11 +621,17 @@ function start() {
           return toast('That one broke the game, so it is out again. Play on.', 4000);
         }
         // nothing is loaded anew by itself: the round goes on with what is in it
-        await api('taken', { ok: false, hot: false, error: reply?.missed?.join(', ') ?? 'the game did not answer' });
-        return toast('This one needs the game to start again: F9', 5000);
+        await api('taken', { ok: false, hot: false, error: !reply ? 'the game did not answer' : reply.missed.join(', ') || `${reply.once.join(', ')} ran only while the page loaded` });
+        return board.carries || toast('This one needs the game to start again: F9', 5000);
+      }
+      if (plan.kind === 'line') {
+        await calmly(true);
+        const r = await ask(current, 'join', { to: plan.to, patches: plan.patches }, 'joined', 20000);
+        if (r?.ok && !r.once?.length) { await api('taken', { ok: true, later: r.later, called: r.called, partly: r.partly }); return toast(what ? `In: ${what}` : 'Updated', 3500) }
+        return void await api('taken', { ok: false, hot: false, error: r ? r.why || `${(r.once ?? []).join(', ')} ran only while the page loaded` : 'the game did not answer' });
       }
       await reload(plan, what);
-    } catch { toast('The update did not work') } finally { taking = false; render() }
+    } catch { toast('The update did not work') } finally { taking = false; now = null; render(); byItself() }
   }
   /** The new version loads behind the one being played, then takes over its seat in the match. */
   async function reload(plan, what) {
@@ -633,6 +655,7 @@ function start() {
       return toast('The update did not load. Play on.', 4000);
     }
     comingReady = true; render();
+    await calmly();
     const seat = (await ask(current, 'leave', {}, 'seat', 3000))?.seat;
     const sat = seat ? await ask(coming, 'sit', { seat }, 'sat', 35000) : null;
     const old = current;
@@ -640,13 +663,13 @@ function start() {
     current = coming; coming = null; comingReady = false;
     current.className = '';
     old.remove();
-    if (held) send(current, 'hold', { on: true });
+    if (held) send(current, 'hold', { on: true, pause: !board.online });
     if (!mode && !panel) {
       toGame();
       send(current, 'on', { keys });
       // Chrome gives a new page the mouse only after a key or a click. Who plays presses one at once; only who does not is told.
       const mine = current;
-      if (seat?.playing) setTimeout(async () => { if (current === mine && !mode && !panel && !(await state(0, true))?.mouse) $('go').hidden = false }, wait.go || 1500);
+      if (seat?.saved?.playing) setTimeout(async () => { if (current === mine && !mode && !panel && !(await state(0, true))?.mouse) $('go').hidden = false }, wait.go || 1500);
     }
     if (!sat?.ok) toast('Updated, but your place was lost', 4000);
     else toast(what ? `In: ${what}` : 'Updated', 3500);
@@ -656,6 +679,10 @@ function start() {
   // ---- keys: from the game and from the page itself ----
   function press(code) {
     const what = KEYS[code];
+    if (Object.hasOwn(board.keys ?? {}, code)) {
+      if (!mode) ask(current, 'game key', { code }, 'game key', 1000).then(m => toast(m?.said || 'Nothing happened'));
+      return;
+    }
     // after a reload the switch is still on, but Chrome needs a key before it shares the tab again
     if (call && !shared) share();
     if (what === 'voice' && mode && !rec) return void talk();
@@ -675,7 +702,7 @@ function start() {
     else if (what === 'update') take();
   }
   addEventListener('keydown', e => {
-    if (Object.hasOwn(KEYS, e.code) && !(e.code === 'F5' && (e.ctrlKey || e.shiftKey))) {
+    if ((Object.hasOwn(KEYS, e.code) || Object.hasOwn(board.keys ?? {}, e.code)) && !(e.code === 'F5' && (e.ctrlKey || e.shiftKey))) {
       e.preventDefault();
       if (!e.repeat) press(e.code);
     } else if (e.code === 'Escape') {

@@ -109,7 +109,7 @@ const tools = {
         all.push(...lines);
         if (lines.some(l => DONE.test(l))) return told(all);
       }
-      return told([...all, 'The update is offered to the player, who has not taken it yet. wingman_wait says when.']);
+      return told([...all, all.some(l => /^update goes in by itself/.test(l)) ? 'It is on its way into the game and nobody has to do anything for it. wingman_wait says when it is in.' : 'The update is offered to the player, who has not taken it yet. wingman_wait says when.']);
     },
   },
   wingman_say: {

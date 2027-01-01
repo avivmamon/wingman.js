@@ -1,6 +1,16 @@
 // Runs in the game's page, before its own scripts, when that page is a frame of Wingman. A classic script; anywhere else it
 // does nothing. It needs nothing from the game: a three.js game tells its scene and camera by itself. What else a game wants
-// to say it puts on window.wingmanGame: { state(): anything for the notes, ready(): bool, save(): data, load(data) }.
+// to say it puts on window.wingmanGame, all of it optional:
+//   state()           anything for the notes; look(): the same, in place of what is found in a three.js scene
+//   ready()           whether it can be played now
+//   save()            what brings the player over to a page that is loaded anew; load(data, { mouse }): takes it there, may be a promise,
+//                     throws when the place is lost. mouse(): the game believes that it has the mouse, until the next key gets it
+//   leave()           this page is about to go: the other one has the player from now on
+//   busy()            true while it is no moment to change the page, such as while dead
+//   hold(on)          the player writes, or is back. Only asked in a game that goes on meanwhile ("online" in wingman.json)
+//   join(to, put)     goes over to another server under this page: { ok, why }. put() puts in what has changed in the scripts, at once
+//   settings()        what of its sessionStorage the next page needs from its first script on, as a table
+//   key(code)         a key of the game's own in Wingman ("keys" in wingman.json) was pressed; gives back what is shown to the player
 (() => {
   const WINGMAN = `http://wingman.localhost:${location.port}`;
   if (window.parent === window || location.ancestorOrigins?.[0] !== WINGMAN || window.__wingmanInside) return;
@@ -101,21 +111,34 @@
   }
 
   let thrown = 0;
-  async function swap(id, { steps = [], styles = [], undo = [] }) {
+  const mine = () => window.wingmanGame ?? {};
+  async function swap(id, patches) { post('swapped', { id, ...await put(patches) }) }
+  async function put({ steps = [], styles = [], undo = [] }) {
     const before = thrown;
     stopped.clear();
     const missed = styles.filter(s => !style(s)).map(s => `${s.url} is not on the page`);
-    const r = steps.length ? await window.__wingman.put(steps, 2500, () => thrown > before) : { missed: [], later: [], called: [], partly: [] };
+    const r = steps.length ? await window.__wingman.put(steps, 2500, () => thrown > before) : { missed: [], later: [], called: [], partly: [], once: [] };
     if (steps.length) await sleep(400); // what it does wrong it mostly does in the next pictures
     if (thrown > before) {
       // the game fails with it: out again, and the round goes on as it was
       const broke = errors.at(-1), back = await window.__wingman.put(undo, 0);
       for (const f of stopped) window.requestAnimationFrame(f);
       stopped.clear();
-      return post('swapped', { id, ok: false, broke, missed: back.missed });
+      return { ok: false, broke, missed: back.missed };
     }
     missed.push(...r.missed);
-    post('swapped', { id, ok: !missed.length, missed, later: r.later, called: r.called, partly: r.partly });
+    return { ok: !missed.length, missed, later: r.later, called: r.called, partly: r.partly, once: r.once };
+  }
+  /** Another server under the same page. */
+  async function join(id, { to, patches = {} }) {
+    let swapped;
+    try {
+      const r = await mine().join(to, () => { swapped = put(patches) });
+      if (!r?.ok) return post('joined', { id, ok: false, why: r?.why ?? 'the game did not say why' });
+      const s = await (swapped ?? put(patches));
+      if (held) hold(true, pausing);
+      post('joined', { ...r, id, ...s, why: [...s.missed, ...s.broke ? [s.broke] : []].join(', ') });
+    } catch (e) { post('joined', { id, ok: false, why: e?.message ?? String(e) }) }
   }
 
   // ---------- errors ----------
@@ -136,7 +159,7 @@
 
   // ---------- keys and mouse ----------
   const log = [], down = new Map(), buttons = new Set();
-  let ours = false, eatLock = false, relock = false, shot = -1e9;
+  let ours = false, eatLock = false, relock = false, shot = -1e9, left = false, pausing = true;
   // what is down on the keyboard whoever listens: a new version goes on with it
   const pressed = new Map();
   const note = (code, isDown) => {
@@ -170,9 +193,9 @@
       } else if (type === 'mouseup') { shot = clock(); buttons.delete(e.button); note(`Mouse${e.button}`, false) }
     }, { capture: true, passive: false });
   // the game does not hear that the mouse was taken for holding, so no menu opens
-  addEventListener('pointerlockchange', e => { if ((eatLock) && !document.pointerLockElement) { eatLock = false; e.stopImmediatePropagation() } }, true);
+  addEventListener('pointerlockchange', e => { if ((eatLock || left) && !document.pointerLockElement) { eatLock = false; e.stopImmediatePropagation() } }, true);
   // with the mouse the game is played: Wingman's "press any key" goes
-  addEventListener('pointerlockchange', () => { if (!held) post('mouse', { on: !!document.pointerLockElement }) }, true);
+  addEventListener('pointerlockchange', () => { if (!held && !left) post('mouse', { on: !!document.pointerLockElement }) }, true);
   // in a frame Wingman leaves and reloads at will: no "leave the page?"
   addEventListener('beforeunload', e => e.stopImmediatePropagation(), true);
 
@@ -231,15 +254,19 @@
     down.clear(); buttons.clear();
   }
 
-  function hold(on) {
+  /** `pause`: whether the game stands still meanwhile. */
+  function hold(on, pause_ = true) {
     const was = held;
     if (on && !was) {
       release();
       if (document.pointerLockElement) { eatLock = relock = true; document.exitPointerLock() }
     }
     held = on;
-    if (on && !was) pause();
+    pausing = pause_;
+    if (on && !was && pausing) pause();
     if (!on && was) { goOn(); if (relock) mouseBack() }
+    // said again each time: a page that has only just loaded may not have been able to do it the first time
+    if (!pausing && (on || was)) safe(() => mine().hold?.(on));
   }
 
   // ---------- what a three.js game says by itself ----------
@@ -265,6 +292,7 @@
   }
   let three = null;
   async function look() {
+    if (mine().look) return mine().look();
     if (!seen) return {};
     const { scene, camera } = seen, e = camera.matrixWorld.elements, out = { camera: { at: [e[12], e[13], e[14]].map(r2), looks: [-e[8], -e[9], -e[10]].map(r2), fov: r2(camera.fov) } };
     const url = performance.getEntriesByType('resource').map(r => r.name).find(n => /\/three(\.module|\.webgpu)?(\.min)?\.js/.test(n));
@@ -284,9 +312,10 @@
     const now = clock(), info = renderer?.info?.render;
     return {
       url: location.pathname + location.search,
-      ...!brief && { ...await look().catch(() => ({})), game: safe(() => window.wingmanGame?.state?.()), screen: words(), ...info && { drawing: { calls: info.calls, triangles: info.triangles } } },
+      // what the game says itself goes before what is found here
+      ...!brief && { screen: words(), ...info && { drawing: { calls: info.calls, triangles: info.triangles } }, game: safe(() => mine().state?.()), ...await look().catch(() => ({})) },
       errors: [...errors], keys: log.filter(k => now - k.at <= 10000).map(k => ({ t: Math.round(now - k.at), code: k.code, down: k.down })), // t: how many ms ago
-      fps, size: [innerWidth, innerHeight], mouse: !!document.pointerLockElement, playing: beats > 10,
+      fps, size: [innerWidth, innerHeight], mouse: !!document.pointerLockElement, playing: beats > 10, shooting: buttons.size > 0 || now - shot < 1500, busy: !!safe(() => mine().busy?.()),
     };
   }
 
@@ -295,8 +324,10 @@
   const contexts = [];
   if (window.AudioContext) window.AudioContext = class extends window.AudioContext { constructor(o) { super(o); contexts.push(this) } };
   function leave(id) {
-    const seat = { session: all(sessionStorage), local: all(localStorage), saved: safe(() => window.wingmanGame?.save?.()) };
+    const seat = { session: all(sessionStorage), local: all(localStorage), saved: safe(() => mine().save?.()) };
+    left = true;
     release();
+    safe(() => mine().leave?.());
     for (const c of contexts) c.close().catch(() => { });
     if (document.pointerLockElement) document.exitPointerLock();
     post('seat', { id, seat: safe(() => structuredClone(seat)) ?? { ...seat, saved: null } });
@@ -305,12 +336,21 @@
     for (const end = clock() + ms; clock() < end; await sleep(100)) if (safe(test)) return true;
     return false;
   }
-  const usable = () => window.wingmanGame?.ready ? window.wingmanGame.ready() : !!canvas() && beats > 10;
+  const usable = () => mine().ready ? mine().ready() : !!canvas() && beats > 10;
+  /** No click has happened in this page, so Chrome gives it no mouse: the game is told once that it has it, so that its menu closes. */
+  function mouse() {
+    const c = canvas();
+    if (!c || document.pointerLockElement) return;
+    Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => c });
+    document.dispatchEvent(new Event('pointerlockchange'));
+    delete document.pointerLockElement;
+    relock = true;
+  }
   async function sit(id, seat) {
     behind = false;
     for (const [k, v] of Object.entries(seat.session ?? {})) sessionStorage.setItem(k, v);
     for (const [k, v] of Object.entries(seat.local ?? {})) localStorage.setItem(k, v);
-    try { if (seat.saved && window.wingmanGame?.load) await window.wingmanGame.load(seat.saved); post('sat', { id, ok: true }) }
+    try { if (seat.saved && mine().load) await mine().load(seat.saved, { mouse }); post('sat', { id, ok: true }) }
     catch (e) { error(`load: ${e.message}`); post('sat', { id, ok: false }) }
   }
 
@@ -340,10 +380,12 @@
     if (e.source !== window.parent || e.origin !== WINGMAN || m?.wingman !== 1) return;
     e.stopImmediatePropagation(); // not the game's
     if (m.t === 'state?') state(m.brief).then(s => post('state', { id: m.id, state: s }));
-    else if (m.t === 'hold') hold(!!m.on);
+    else if (m.t === 'hold') hold(!!m.on, m.pause !== false);
     else if (m.t === 'full') fullIs(!!m.on);
     else if (m.t === 'swap') swap(m.id, m.patches ?? {});
-    else if (m.t === 'settings?') post('settings', { id: m.id, local: all(localStorage) });
+    else if (m.t === 'join') join(m.id, m);
+    else if (m.t === 'game key') post('game key', { id: m.id, said: String(safe(() => mine().key?.(m.code)) ?? '').slice(0, 200) });
+    else if (m.t === 'settings?') post('settings', { id: m.id, local: { ...all(localStorage), ...Object.fromEntries(Object.entries(safe(() => mine().settings?.()) ?? {}).map(([k, v]) => ['session:' + k, v])) } });
     else if (m.t === 'leave') leave(m.id);
     else if (m.t === 'sit') sit(m.id, m.seat ?? {});
     else if (m.t === 'picture?') picture(m.id);
@@ -352,5 +394,5 @@
   });
 
   post('hello');
-  until(usable, 180000).then(ok => { if (ok) { loaded = true; post('ready') } });
+  until(usable, 180000).then(ok => { if (ok) { loaded = true; window.__wingman.now = 2; post('ready') } });
 })();
