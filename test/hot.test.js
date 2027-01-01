@@ -72,9 +72,9 @@ test('a constant, what is worked out from it, an exported one, a table in place'
   assert.equal(k.drive(1), 9); assert.equal(m.half(), 4); assert.equal(m.LIMIT, 11);
   assert.equal(m.held, table); assert.deepEqual(table.deep, { x: 9, y: 2 });
 });
-test('says what was not called, and that a value was read', async () => {
+test('says what was not called, and that a value was read', async t => {
   const { m, swap } = await run(GAME), k = new m.Kart();
-  const on = setInterval(() => k.drive(0), 5);
+  const on = setInterval(() => k.drive(0), 5); t.after(() => clearInterval(on)); // also when it fails: an open timer keeps the run going for ever
   const r = await swap(change(GAME, 'SPEED = 5', 'SPEED = 6'), 200);
   clearInterval(on);
   assert.deepEqual(r.later, [], 'half() was not called, but drive() was');
@@ -125,10 +125,10 @@ export class Rock extends Body { }
   assert.equal(s.name, 'a'); assert.equal(new m.Ship(1, 'd').name, 'd!'); assert.equal(new m.Rock(1).hard, 5);
   await swap(change(next, 'this.max = 320', 'this.max = 400')); assert.equal(n.max, 400); assert.equal(new m.Ship(1, 'e').max, 400);
 });
-test('a method that an engine took at the start, and one that it took later', async () => {
+test('a method that an engine took at the start, and one that it took later', async t => {
   const src = 'const BY = 1;\nexport class Level { n = 0; update(dt, by = 1) { this.n += dt * by * BY } get twice() { return this.n * 2 } static make() { return new Level() } *all() { yield this.n } }\n';
   const { m, swap } = await run(src), s = new m.Level(), first = s.update, make = m.Level.make;
-  let next = change(src, 'this.n += dt * by * BY', 'this.n += dt * by * BY * 10'), on = setInterval(() => first.call(s, 0), 5);
+  let next = change(src, 'this.n += dt * by * BY', 'this.n += dt * by * BY * 10'), on = setInterval(() => first.call(s, 0), 5); t.after(() => clearInterval(on));
   const r = await swap(next, 200);
   assert.deepEqual(r.later, [], 'the held one counts as called');
   first.call(s, 1); assert.equal(s.n, 10); first.call(s, 1, 2); assert.equal(s.n, 30);
@@ -319,4 +319,41 @@ test('a style sheet that Vite gives out as a script is put on the page again', a
   const css = c => `const __vite__updateStyle=(id,css)=>sheets.push(css);\nconst __vite__id='a'\nconst __vite__css = ${JSON.stringify(c)}\n__vite__updateStyle(__vite__id, __vite__css)`;
   await turn(css('red'), css('blue'), () => 0);
   assert.deepEqual(globalThis.sheets, ['red', 'blue']);
+});
+test('tells apart what ran only while the page loaded', async () => {
+  const src = `const size = 2;\nexport const log = [];\nfunction once() { log.push('once' + size) }\nexport function often() { return 1 }\nexport function never() { return 1 }\nonce(); often();\n`;
+  __wingman.now = 1;
+  const g = await run(src);
+  __wingman.now = 2;
+  g.m.often();
+  const r = await g.swap(change(change(change(src, "'once' +", "'ONCE' +"), 'often() { return 1', 'often() { return 2'), 'never() { return 1', 'never() { return 2'));
+  assert.deepEqual(r.once, [`${g.url} once`]);
+  assert.deepEqual(r.later.sort(), [`${g.url} never`, `${g.url} often`, `${g.url} once`]);
+  assert.equal(g.m.often(), 2);
+  const h = await run(src), v = await h.swap(change(src, 'size = 2', 'size = 3'));
+  assert.ok(v.later.includes(`${h.url} once`));
+});
+test('a style sheet in a script is changed on the page', async () => {
+  const page = [];
+  globalThis.document = { querySelectorAll: () => page };
+  globalThis.sheetOn = text => page.push({ textContent: text });
+  try {
+    __wingman.now = 1;
+    const src = `const CSS = \`#menu { color: red; margin: 0 auto }\n.go { top: 1px; }\`;
+sheetOn('body { margin: 0; }' + CSS);
+export function makeSign() { sheetOn('#sign { color: blue; width: 20px; padding: 0 }'); const draw = () => 1; return { draw } }
+export const sign = makeSign();
+export const made = Object.assign({ n: 1 }, { textContent: '.made { color: green; width: 30px; }' });
+sheetOn(made.textContent);
+`;
+    const g = await run(src);
+    __wingman.now = 2;
+    const r = await g.swap(change(change(change(src, 'top: 1px', 'top: 9px'), 'color: blue', 'color: navy'), 'color: green', 'color: lime'));
+    assert.deepEqual([r.ok, r.later, r.once], [true, [], []]);
+    const all = page.map(p => p.textContent).join();
+    assert.match(all, /top: 9px/); assert.match(all, /navy/); assert.match(all, /lime/); assert.doesNotMatch(all, /1px|blue|green/);
+    page.length = 0;
+    const h = plan([{ url: g.url, before: src, after: change(src, 'color: blue', 'color: navy') }]);
+    assert.deepEqual((await __wingman.put(h.steps, 0)).missed, [`${g.url}: its styles are not on the page`]);
+  } finally { delete globalThis.document; delete globalThis.sheetOn }
 });

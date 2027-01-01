@@ -32,6 +32,7 @@
   function wrap(id, fn) { return function (...a) { hit.add(id); return fn.apply(this, a) } }
 
   const w = globalThis.__wingman = {
+    now: 1, // 2 once the game can be played, see `ran` in hot.js
     /** A scope hands out its evaluator. While it is being changed, the new one takes the old one's place. */
     scope(url, path, evaluate) {
       const key = `${url}|${path}`;
@@ -43,7 +44,7 @@
     },
     born(id, o) {
       const k = kind(id);
-      hit.add(`new ${id}`);
+      hit.add(`new ${id}`); k.ran = w.now;
       k.live.push(new WeakRef(o));
       if (k.live.length > k.sweep) { k.live = k.live.filter(r => r.deref()); k.sweep = Math.max(256, k.live.length * 2) }
       for (const [name, [make]] of Object.entries(k.fields)) o[name] = make.call(o);
@@ -62,6 +63,12 @@
     /** Whether a value is still the one it began with, asked before anything changes; if not, the game's stays, and the new one shows when it starts again. */
     was(id, get, old) { let s = false; try { s = same(get(), old()) } catch { /* then it is another */ } kept.set(`${now.i} ${id}`, s) },
     still(id) { const s = kept.get(`${now.i} ${id}`) !== false; if (!s) wanted?.set(`${id} (the game has changed it since)`, () => false); return s },
+    /** A style sheet that a script has put on the page. `held`: it stands in a value, and may not be on the page yet. */
+    sheet(from, to, held) {
+      let found = false;
+      for (const el of globalThis.document?.querySelectorAll('style') ?? []) if (el.textContent.includes(from)) { el.textContent = el.textContent.replace(from, () => to); found = true }
+      if (!found && !held) throw new Error('its styles are not on the page');
+    },
     /** A material or a lamp that lives gets what is different between how it was made and how it is made now; what the game did to it stays. */
     tune(live, old, next) {
       for (const k of Object.keys(next)) {
@@ -82,12 +89,14 @@
       }
       return n;
     },
-    mark(id, fn, quiet) { hit.delete(id); if (!quiet) wanted?.set(id, () => hit.has(id)); return wrap(id, fn) },
-    method(cls, isStatic, what, name, id, fn) {
+    /** `was`: when the old one ran last, 1 only while the page loaded. */
+    mark(id, fn, quiet, was) { hit.delete(id); if (!quiet) { wanted?.set(id, () => hit.has(id)); if (was === 1) wanted?.once.add(id) } return wrap(id, fn) },
+    made: id => kind(id).ran,
+    method(cls, isStatic, what, name, id, fn, was) {
       const home = isStatic ? cls : cls.prototype, old = Object.getOwnPropertyDescriptor(home, name);
       // whoever holds one that came in while it ran gets the newest through it
       if (!held.has(home)) held.set(home, new Map());
-      const mine = held.get(home), key = `${what} ${name}`, now = w.mark(id, fn);
+      const mine = held.get(home), key = `${what} ${name}`, now = w.mark(id, fn, false, was);
       if (!mine.has(key)) { const cell = { now }; cell.f = function (...a) { return cell.now.apply(this, a) }; mine.set(key, cell) }
       const cell = mine.get(key), f = cell.f;
       cell.now = now;
@@ -97,10 +106,10 @@
     },
     // ---- whether something is called that reads a changed value ----
     look(id, get, set) {
-      if (typeof get() === 'function') { hit.delete(id); wanted.set(id, () => hit.has(id)) } else { set(0); wanted.set(id, () => get() === 1) }
+      if (typeof get() === 'function') { hit.delete(id); wanted.set(id, () => hit.has(id)) } else { if (get() === 1) wanted.once.add(id); set(0); wanted.set(id, () => get() > 0) }
       wanted.readers.add(id);
     },
-    lookNew(id) { const n = `new ${id}`; hit.delete(n); wanted.set(n, () => hit.has(n)); wanted.readers.add(n) },
+    lookNew(id) { const n = `new ${id}`; if (kind(id).ran === 1) wanted.once.add(n); hit.delete(n); wanted.set(n, () => hit.has(n)); wanted.readers.add(n) },
     merge, give(url, names) { given.set(url, Object.defineProperties(given.get(url) ?? {}, Object.getOwnPropertyDescriptors(names))) },
     get(url, name) {
       const more = given.get(url), m = modules.get(url);
@@ -112,12 +121,13 @@
   };
   const modules = new Map(), clean = u => u.replace(/[?#].*/, '');
 
-  /** Puts the steps in. { ok, missed: what went wrong, later: what was not called within `ms`, so shows when it is } */
+  /** Puts the steps in. { ok, missed: what went wrong, later: what was not called within `ms`, so shows when it is,
+   *  once: what ran only while the page loaded and not since, and most likely never will } */
   async function put(steps, ms = 2500, stop = () => false) {
     const missed = [];
     try { for (const s of steps) for (const from of s.imports ?? []) if (!modules.has(clean(from))) modules.set(clean(from), await import(from)) }
-    catch (e) { return { ok: false, missed: [e.message], later: [], called: [], partly: [] } }
-    const mine = wanted = Object.assign(new Map(), { readers: new Set() });
+    catch (e) { return { ok: false, missed: [e.message], later: [], called: [], partly: [], once: [] } }
+    const mine = wanted = Object.assign(new Map(), { readers: new Set(), once: new Set() });
     // all in one go: between two pictures, so none is drawn with half of it
     for (const s of steps) {
       const key = `${s.url}|${s.path}`, list = scopes.get(key);
@@ -136,7 +146,7 @@
     // of those that read a value one that was called is enough
     const read = !readers.length || readers.some(r => !later.includes(r));
     return { ok: !missed.length, missed, later: later.filter(id => !mine.readers.has(id) || !read), called: [...mine.keys()].filter(id => !later.includes(id)),
-      partly: read && readers.length ? readers.filter(r => later.includes(r)) : [] }; // these have the old value still, while others have the new one
+      partly: read && readers.length ? readers.filter(r => later.includes(r)) : [], once: later.filter(id => mine.once.has(id)) }; // these have the old value still, while others have the new one
   }
   w.put = put;
 })();

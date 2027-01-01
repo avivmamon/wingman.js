@@ -20,6 +20,12 @@ const isFunction = n => !!n && /^(ArrowFunctionExpression|FunctionExpression|Fun
 const clean = url => url.replace(/[?#].*/, '');
 /** The tree as text without places: comments and spaces make no difference. */
 const shape = node => JSON.stringify(node, (k, v) => k === 'start' || k === 'end' || k === 'raw' ? undefined : typeof v === 'bigint' ? `${v}n` : v instanceof RegExp ? String(v) : v);
+/** A style sheet written in a script: what the page has made of it is found by its text and changed there. */
+const isStyle = v => typeof v === 'string' && v.length > 30 && /[\w)\]*-]\s*\{[^{}]*:[^{}]*[;}]/.test(v);
+const styleIn = n => n.type === 'Literal' ? n.value : n.type === 'TemplateElement' ? n.value.cooked : null;
+const stylesOf = tree => { const out = []; walk(tree, (n, p, k) => { const text = styleIn(n); if (isStyle(text)) out.push({ text, held: p?.type === 'VariableDeclarator' && k === 'init' }) }); return out };
+/** The same as `shape`, whatever its style sheets say. */
+const blind = node => JSON.stringify(JSON.parse(shape(node) ?? 'null'), (k, v) => (k === 'cooked' || k === 'value') && isStyle(v) ? '{}' : v);
 /** The names a piece of code reads: not `a.name`, not `{ name: }`. */
 function words(node) {
   const out = new Set();
@@ -32,6 +38,10 @@ function words(node) {
   return out;
 }
 
+/** Notes that a function runs: 1 while the page loads, 2 after that. What ran only while loading may have run once and for all. */
+const ran = slot => `if(!(${slot}>1))${slot}=globalThis.__wingman?.now||1;`;
+/** What is known of it when something takes its place. */
+const wasIn = slot => `typeof ${slot}=='undefined'?0:${slot}`;
 const META = '$w_meta';
 /** `#name` can only be written inside its class and `import.meta` only in a file, so both become ordinary names. The lines stay. */
 function open(src, classic) {
@@ -165,8 +175,8 @@ function hooks(a, url) {
       if (d.kind === 'function') {
         const slot = slotOf(d.name), isArrow = d.fn.type === 'ArrowFunctionExpression', y = d.fn.generator ? 'yield*' : '';
         slots.push(slot);
-        if (isArrow) { const args = simple(d.fn); if (args !== false) arrow(d.fn, `if(typeof ${slot}=='function')return ${slot}(${args});${slot}=1;`) }
-        else add(directives(d.fn.body.body)?.start ?? d.fn.body.end - 1, 0, `${/^[A-Z]/.test(d.name) && !d.fn.generator && !d.fn.async ? `if(new.target)globalThis.__wingman?.born(${JSON.stringify(`${url} ${d.name}`)},this);` : ''}if(typeof ${slot}=='function')return ${y}${slot}.apply(this,arguments);${slot}=1;`, d.fn.body, { own: d.fn });
+        if (isArrow) { const args = simple(d.fn); if (args !== false) arrow(d.fn, `if(typeof ${slot}=='function')return ${slot}(${args});${ran(slot)}`) }
+        else add(directives(d.fn.body.body)?.start ?? d.fn.body.end - 1, 0, `${/^[A-Z]/.test(d.name) && !d.fn.generator && !d.fn.async ? `if(new.target)globalThis.__wingman?.born(${JSON.stringify(`${url} ${d.name}`)},this);` : ''}if(typeof ${slot}=='function')return ${y}${slot}.apply(this,arguments);${ran(slot)}`, d.fn.body, { own: d.fn });
       }
       if (d.kind === 'class') cls(d, slots);
       if (d.kind === 'value') table(d.name, d.init, slots);
@@ -183,8 +193,8 @@ function hooks(a, url) {
     for (const i of s.around.values()) scope(i);
   }
   function hook(fn, slot, slots) {
-    if (fn.type === 'ArrowFunctionExpression') { const args = simple(fn); if (args === false) return; arrow(fn, `if(typeof ${slot}=='function')return ${slot}(${args});${slot}=1;`) }
-    else add(directives(fn.body.body)?.start ?? fn.body.end - 1, 0, `if(typeof ${slot}=='function')return ${fn.generator ? 'yield*' : ''}${slot}.apply(this,arguments);${slot}=1;`, fn.body, { own: fn });
+    if (fn.type === 'ArrowFunctionExpression') { const args = simple(fn); if (args === false) return; arrow(fn, `if(typeof ${slot}=='function')return ${slot}(${args});${ran(slot)}`) }
+    else add(directives(fn.body.body)?.start ?? fn.body.end - 1, 0, `if(typeof ${slot}=='function')return ${fn.generator ? 'yield*' : ''}${slot}.apply(this,arguments);${ran(slot)}`, fn.body, { own: fn });
     slots.push(slot);
   }
   function table(name, init, slots) { if (init?.type === 'ObjectExpression') for (const p of parts(init) ?? []) if (p.fn) hook(p.fn, partSlot(name, p.at), slots) }
@@ -194,7 +204,7 @@ function hooks(a, url) {
       const args = simple(m.value), slot = fieldSlot(d.name, m.key.name ?? m.key.value);
       if (args === false) continue;
       slots.push(slot);
-      arrow(m.value, `if(typeof ${slot}=='function')return ${slot}.call(this${args && ','}${args});${slot}=1;`);
+      arrow(m.value, `if(typeof ${slot}=='function')return ${slot}.call(this${args && ','}${args});${ran(slot)}`);
     }
     // a new constructor takes over here; one of a class made from another builds the object itself, before `super`
     const slot = newSlot(d.name), over = c.superClass ? a => `if(typeof ${slot}=='function')return ${slot}(${a},new.target);` : a => `if(typeof ${slot}=='function')return void ${slot}.apply(this,${a});`;
@@ -203,7 +213,7 @@ function hooks(a, url) {
     for (const m of c.body.body) if (isMethod(m)) {
       const fn = m.value, mine = methodSlot(d.name, m);
       slots.push(mine);
-      add(directives(fn.body.body)?.start ?? fn.body.end - 1, 0, `if(typeof ${mine}=='function')return ${fn.generator ? 'yield*' : ''}${mine}.apply(this,arguments);${mine}=1;`, fn.body, { own: fn });
+      add(directives(fn.body.body)?.start ?? fn.body.end - 1, 0, `if(typeof ${mine}=='function')return ${fn.generator ? 'yield*' : ''}${mine}.apply(this,arguments);${ran(mine)}`, fn.body, { own: fn });
     }
     if (!make) return add(c.body.start + 1, 0, c.superClass ? `constructor(...$a){${over('$a')}super(...$a);${born}}` : `constructor(...$a){${born}${over('$a')}}`, c.body, { own: c });
     const body = make.value.body;
@@ -287,7 +297,10 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
     const files = changed.map(c => {
       const url = clean(c.url), read = (text, which) => { try { return analyse(open(text, c.classic), c.classic, url) } catch (e) { return no(`${url}: ${which} does not parse: ${e.message}`) } };
       const a = read(c.before, 'the old version'), b = read(c.after, 'it');
-      return { url, a, b, edits: hooks(b, url) };
+      const old = stylesOf(a.tree), now = stylesOf(b.tree), styled = old.length === now.length;
+      // one by one, as they stand in the file
+      if (styled) old.forEach((o, i) => { if (o.text !== now[i].text) early.push({ url, path: '', code: `__wingman.sheet(${JSON.stringify(o.text)},${JSON.stringify(now[i].text)},${now[i].held});` }) });
+      return { url, a, b, edits: hooks(b, url), styled };
     });
     // who is imported by another changed one goes first
     const order = [], put = (f, seen = new Set()) => {
@@ -306,7 +319,7 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
   }
 
   function scopes(f, old, now) {
-    const { url, b, edits } = f, src = b.src, path = now.path, where = path ? `${url} ${path}` : url;
+    const { url, b, edits } = f, like = f.styled ? blind : shape, src = b.src, path = now.path, where = path ? `${url} ${path}` : url;
     const text = (node, from = node.start, without) => cut(src, edits, from, node.end, without);
     const fnText = fn => fn.type === 'FunctionDeclaration' ? `${fn.async ? 'async ' : ''}function${fn.generator ? '*' : ''}${text(fn, fn.id.end, fn)}` : text(fn, fn.start, fn);
     const step = (code, node, more = {}) => {
@@ -323,7 +336,7 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
       step(`if(__wingman.still(${id})){${code}}`, node);
     };
     // of a statement with a game inside only what is around it runs once
-    const outer = s => { const c = s.around; return n => { const i = c.get(n); if (!i) return shape(n); const { body } = i.node; i.node.body = []; const t = shape(n); i.node.body = body; return t } };
+    const outer = s => { const c = s.around; return n => { const i = c.get(n); if (!i) return like(n); const { body } = i.node; i.node.body = []; const t = like(n); i.node.body = body; return t } };
     const was = old.rest.map(outer(old)), is = now.rest.map(outer(now));
     const again = was.length === is.length ? now.rest.filter((n, i) => is[i] !== was[i]) : [];
     const sets = again.every(n => { const a = setter(n, src); return a && a === setter(old.rest[now.rest.indexOf(n)], f.a.src) });
@@ -367,8 +380,8 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
         const from = !p.fn && !p.fixed && here.size && [...words(p.value)].some(w => here.has(w)) && pure(p.value, src);
         if (o && shape([o.fn ?? o.value, o.short]) === shape([node, p.short]) && !from) continue;
         if (p.fixed) return false;
-        if (p.fn && o?.fn && fits(o.fn, p.fn)) steps.push([`${partSlot(name, p.at)}=__wingman.mark(${id},${fnOf(p)});`, node]);
-        else if (p.fn) steps.push([`${at}=__wingman.mark(${id},${fnOf(p)});`, node]);
+        if (p.fn && o?.fn && fits(o.fn, p.fn)) steps.push([`${partSlot(name, p.at)}=__wingman.mark(${id},${fnOf(p)},false,${wasIn(partSlot(name, p.at))});`, node]);
+        else if (p.fn) steps.push([`${at}=__wingman.mark(${id},${fnOf(p)},false,${wasIn(partSlot(name, p.at))});`, node]);
         else { if (!pure(p.value, src)) return false; steps.push([`${at}=__wingman.merge(${at},(${text(p.value)}));`, node, o && !o.fn && pure(o.value, f.a.src) ? [at, o.value] : null]) }
       }
       for (const k of before.keys()) if (!after.has(k)) steps.push([`delete ${inPlace(name, k)};`, is]);
@@ -387,7 +400,7 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
       const id = JSON.stringify(`${url} ${path ? path + '/' : ''}${p.name}`);
       if (p.fn && o.fn) {
         const held = fits(o.fn, p.fn);
-        step(`${held ? placeSlot(p.name) : inPlace(p.name)}=__wingman.mark(${id},${fnOf(p)});`, p.node);
+        step(`${held ? placeSlot(p.name) : inPlace(p.name)}=__wingman.mark(${id},${fnOf(p)},false,${wasIn(placeSlot(p.name))});`, p.node);
       } else if (!table(p.name, o.init, p.init)) no(`${where}: ${p.name} is made once, when the page loads`);
     }
     for (const d of now.decls.values()) {
@@ -399,6 +412,8 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
       // also what is worked out from one that changed
       const from = d.init && [...words(d.init)].some(w => here.has(w));
       if (shape(o.init ?? null) === shape(d.init ?? null) && !(from && pure(d.init, src))) continue;
+      const sheet = f.styled && !from && d.init && o.init && blind(o.init) === blind(d.init);
+      if (sheet && !pure(d.init, src)) continue; // what was made with it is on the page
       const parted = table(d.name, o.init, d.init, here);
       if (parted) { here.add(d.name); moved.push({ url, name: d.name, path }); continue }
       if (parted === 0) continue; // only its functions read what has changed, and they do so by themselves
@@ -416,7 +431,7 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
       const put = `${d.name}=__wingman.merge(${d.name},(${text(d.init)}));`;
       if (fixed(d.init) || !o.init || !pure(o.init, f.a.src)) step(put, d.node); else keep(d.name, o.init, f.a.src, put, d.node);
       here.add(d.name);
-      moved.push({ url, name: d.name, path });
+      if (!sheet) moved.push({ url, name: d.name, path });
     }
 
     for (const n of again) step(`${text(n)};`, n);
@@ -437,7 +452,7 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
         // one that is no arrow hands on by itself, and keeps its name, its prototype and what hangs on it
         const stays = o.fn.type !== 'ArrowFunctionExpression' && d.fn.type !== 'ArrowFunctionExpression';
         const set = stays && /^[A-Z]/.test(d.name) ? settled({ value: o.fn }, { value: d.fn }, f.a.src, src, text).set : [];
-        step(`{${set.length ? `__wingman.live(${JSON.stringify(`${url} ${d.name}`)},{${set.join(',')}});` : ''}const $f=__wingman.mark(${id},(${fnText(d.fn)}),${inside});${stays ? `${slotOf(d.name)}=$f` : `try{${slotOf(d.name)}=$f}catch{}${d.name}=$f`}}`, d.node);
+        step(`{${set.length ? `__wingman.live(${JSON.stringify(`${url} ${d.name}`)},{${set.join(',')}});` : ''}const $f=__wingman.mark(${id},(${fnText(d.fn)}),${inside || like(o.fn) === like(d.fn)},${wasIn(slotOf(d.name))});${stays ? `${slotOf(d.name)}=$f` : `try{${slotOf(d.name)}=$f}catch{}${d.name}=$f`}}`, d.node);
       } else classes(f, o.node, d, step, text, where);
     }
   }
@@ -457,19 +472,19 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
         const { set, only } = settled(o, m, a.src, src, text);
         const made = !c.superClass ? `(function${text(m.value, m.value.start, m.value)})`
           : `(()=>{const $c=class extends (Object.getPrototypeOf(${name})){${c.body.body.filter(f => f.type === 'PropertyDefinition' && !f.static).map(f => text(f) + ';').join('')}constructor${text(m.value, m.value.start, m.value)}};return function($a,$n){return Reflect.construct($c,$a,$n)}})()`;
-        step(`{const $n=__wingman.live(${JSON.stringify(`${url} ${name}`)},{${set.join(',')}});${newSlot(name)}=__wingman.mark(${id('constructor')},${made},${only}&&$n>0)}`, m);
+        step(`{const $n=__wingman.live(${JSON.stringify(`${url} ${name}`)},{${set.join(',')}});${newSlot(name)}=__wingman.mark(${id('constructor')},${made},${only}&&$n>0,__wingman.made(${JSON.stringify(`${url} ${name}`)}))}`, m);
       } else if (m.type === 'MethodDefinition') {
         const fn = m.value, plain = `(${fn.async ? 'async ' : ''}function${fn.generator ? '*' : ''}${text(fn, fn.start, fn)})`;
         // `super` needs a home: an object whose parent is the parent class
         const made = has(fn, n => n.type === 'Super') ? `({__proto__:Object.getPrototypeOf(${name}${m.static ? '' : '.prototype'}),${fn.async ? 'async ' : ''}${fn.generator ? '*' : ''}$m${text(fn, fn.start, fn)}}).$m` : plain;
-        step(`{const $f=__wingman.method(${name},${!!m.static},${JSON.stringify(m.kind)},${JSON.stringify(key)},${id(key)},${made});try{${methodSlot(name, m)}=$f}catch{}}`, m);
+        step(`{const $f=__wingman.method(${name},${!!m.static},${JSON.stringify(m.kind)},${JSON.stringify(key)},${id(key)},${made},${wasIn(methodSlot(name, m))});try{${methodSlot(name, m)}=$f}catch{}}`, m);
       } else if (m.static) {
         if (!m.value || !pure(m.value, src)) no(`${where}: ${name}.${key} is made once`);
         step(`${name}.${key}=__wingman.merge(${name}.${key},(${text(m.value)}));`, m);
       } else if (m.value?.type === 'ArrowFunctionExpression') {
         const fn = m.value, params = fn.params.length ? src.slice(fn.params[0].start, fn.params.at(-1).end) : '';
         const made = `(${fn.async ? 'async ' : ''}function(${params})${fn.body.type === 'BlockStatement' ? text(fn.body, fn.body.start, fn) : `{return(${text(fn.body, fn.body.start, fn)})}`})`;
-        if (o?.value?.type === 'ArrowFunctionExpression' && fits(o.value, fn)) step(`${fieldSlot(name, key)}=__wingman.mark(${id(key)},${made});`, m);
+        if (o?.value?.type === 'ArrowFunctionExpression' && fits(o.value, fn)) step(`${fieldSlot(name, key)}=__wingman.mark(${id(key)},${made},false,${wasIn(fieldSlot(name, key))});`, m);
         else fields.push(`${JSON.stringify(key)}:[function(){const $t=this,$f=${made};return function(...$a){return $f.apply($t,$a)}},${!!o}]`);
       } else fields.push(`${JSON.stringify(key)}:[function(){return(${m.value ? text(m.value) : 'undefined'})},${!!o},${o?.value && pure(o.value, a.src) ? `function(){return(${a.src.slice(o.value.start, o.value.end)})}` : 'null'}]`);
     }
