@@ -19,13 +19,16 @@ const has = (node, test) => { let found = false; walk(node, (n, p, k) => { if (t
 const isFunction = n => !!n && /^(ArrowFunctionExpression|FunctionExpression|FunctionDeclaration)$/.test(n.type);
 const clean = url => url.replace(/[?#].*/, '');
 /** The tree as text without places: comments and spaces make no difference. */
-const shape = node => JSON.stringify(node, (k, v) => k === 'start' || k === 'end' || k === 'raw' ? undefined : typeof v === 'bigint' ? `${v}n` : v instanceof RegExp ? String(v) : v);
+const plainly = (k, v) => k === 'start' || k === 'end' || k === 'raw' ? undefined : typeof v === 'bigint' ? `${v}n` : v instanceof RegExp ? String(v) : v;
+/** A large function is asked for many times, so what was worked out stays with its node. `drawn`: anew, for a tree that is changed for a moment. */
+const once = drawn => { const known = new WeakMap(); return Object.assign(node => { if (!isNode(node)) return drawn(node); let t = known.get(node); if (t === undefined) known.set(node, t = drawn(node)); return t }, { drawn }) };
+const shape = once(node => JSON.stringify(node, plainly));
 /** A style sheet written in a script: what the page has made of it is found by its text and changed there. */
 const isStyle = v => typeof v === 'string' && v.length > 30 && /[\w)\]*-]\s*\{[^{}]*:[^{}]*[;}]/.test(v);
 const styleIn = n => n.type === 'Literal' ? n.value : n.type === 'TemplateElement' ? n.value.cooked : null;
 const stylesOf = tree => { const out = []; walk(tree, (n, p, k) => { const text = styleIn(n); if (isStyle(text)) out.push({ text, held: p?.type === 'VariableDeclarator' && k === 'init' }) }); return out };
 /** The same as `shape`, whatever its style sheets say. */
-const blind = node => JSON.stringify(JSON.parse(shape(node) ?? 'null'), (k, v) => (k === 'cooked' || k === 'value') && isStyle(v) ? '{}' : v);
+const blind = once(node => JSON.stringify(node ?? null, (k, v) => { const t = plainly(k, v); return (k === 'cooked' || k === 'value') && isStyle(t) ? '{}' : t }));
 /** The names a piece of code reads: not `a.name`, not `{ name: }`. */
 function words(node) {
   const out = new Set();
@@ -143,6 +146,15 @@ function analyse(src, classic, url = '/') {
   const tree = parse(src, classic), top = scopeOf(tree.body, '', tree);
   for (const i of top.imports.values()) i.from = full(i.from, url);
   return { src, tree, classic, top };
+}
+
+/** The last few that were compared: the way back of an update asks for the same two texts, and the next update for one of them. */
+const lately = [];
+function compared(text, classic, url) {
+  let one = lately.find(o => o.text === text && o.url === url && o.classic === classic);
+  if (!one) { const a = analyse(open(text, classic), classic, url); one = { text, url, classic, a, edits: hooks(a, url) } } else lately.splice(lately.indexOf(one), 1);
+  lately.unshift(one); lately.length = Math.min(lately.length, 12);
+  return one;
 }
 
 // ---- serve ----
@@ -295,12 +307,12 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
   const steps = [], early = [], known = new Map([...fresh].map(([u, s]) => [u, new Set(s)])), moved = [], made = []; // moved: { url, name } of values with a new value; made: functions whose things were made once, and which
   try {
     const files = changed.map(c => {
-      const url = clean(c.url), read = (text, which) => { try { return analyse(open(text, c.classic), c.classic, url) } catch (e) { return no(`${url}: ${which} does not parse: ${e.message}`) } };
-      const a = read(c.before, 'the old version'), b = read(c.after, 'it');
+      const url = clean(c.url), read = (text, which) => { try { return compared(text, c.classic, url) } catch (e) { return no(`${url}: ${which} does not parse: ${e.message}`) } };
+      const { a } = read(c.before, 'the old version'), { a: b, edits } = read(c.after, 'it');
       const old = stylesOf(a.tree), now = stylesOf(b.tree), styled = old.length === now.length;
       // one by one, as they stand in the file
       if (styled) old.forEach((o, i) => { if (o.text !== now[i].text) early.push({ url, path: '', code: `__wingman.sheet(${JSON.stringify(o.text)},${JSON.stringify(now[i].text)},${now[i].held});` }) });
-      return { url, a, b, edits: hooks(b, url), styled };
+      return { url, a, b, edits, styled };
     });
     // who is imported by another changed one goes first
     const order = [], put = (f, seen = new Set()) => {
@@ -336,7 +348,7 @@ export function plan(changed, all = new Map(), fresh = new Map(), scripts = new 
       step(`if(__wingman.still(${id})){${code}}`, node);
     };
     // of a statement with a game inside only what is around it runs once
-    const outer = s => { const c = s.around; return n => { const i = c.get(n); if (!i) return like(n); const { body } = i.node; i.node.body = []; const t = like(n); i.node.body = body; return t } };
+    const outer = s => { const c = s.around; return n => { const i = c.get(n); if (!i) return like(n); const { body } = i.node; i.node.body = []; const t = like.drawn(n); i.node.body = body; return t } };
     const was = old.rest.map(outer(old)), is = now.rest.map(outer(now));
     const again = was.length === is.length ? now.rest.filter((n, i) => is[i] !== was[i]) : [];
     const sets = again.every(n => { const a = setter(n, src); return a && a === setter(old.rest[now.rest.indexOf(n)], f.a.src) });
