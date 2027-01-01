@@ -197,6 +197,7 @@ function start() {
   let shooting = false;
   function hud() {
     $('hud').hidden = panel || shooting;
+    $('own-keys').replaceChildren(...Object.entries(board.keys ?? {}).flatMap(([k, text]) => [el('kbd', '', k), ` ${text.toLowerCase()} `])); // the game's own
     if ($('hud').hidden) return;
     const ready = board.update?.state === 'ready' && !coming, ask = open(board).length || board.waiting?.on;
     $('keys').replaceChildren(...Object.entries({ ...LABELS, ...board.keys }).sort(([a], [b]) => a.slice(1) - b.slice(1)).map(([k, text]) => {
