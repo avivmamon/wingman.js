@@ -157,6 +157,25 @@ window.wingmanGame = {
 };
 ```
 
+`"hook"` in `wingman.json` names a script of yours that is loaded before the game's own, for when this has no place in the game itself. All it can say stands at the top of [page/inside.js](page/inside.js).
+
+### A game with a server of its own
+
+For most games there is nothing to set up. A bigger one can bring a plug-in: `"plugin": "wingman-plugin.mjs"` in `wingman.json`, a module in the game's folder.
+
+```js
+export default ({ root, emit }) => ({
+  games: () => [{ name: 'race', path: '/race/' }, { name: 'arena', path: '/arena/' }],
+  start: () => startServer(),                       // { port, stop() } on this computer
+  change: () => serverChanged() && { server: () => buildAndStart() },
+  join: ({ server }) => ({ port: server.port }),    // the page goes over to the new server and stays as it is
+});
+```
+
+With it Wingman lists several games, builds and starts a new game server beside the old one, and moves the player over, either under the same page or with a page that loads behind the game. It can also have another computer of yours write down what is said. Everything a plug-in may have is described at the top of [src/plugin.js](src/plugin.js).
+
+`wingman helpers bays 3` gives several agents a git worktree each; `take 2` brings in what one of them has committed, and refuses what does not parse or conflicts.
+
 ## Safe by design, and only for development
 
 - It listens on `127.0.0.1` only, and takes only a game on the same computer.
@@ -168,7 +187,7 @@ window.wingmanGame = {
 
 - JavaScript and TypeScript games in the browser. No Unity, Unreal, Godot or WebAssembly.
 - What was built once keeps its old look until it is built again.
-- Only the page changes. A game server is not touched.
+- Only the page changes. A game server is not touched, unless a plug-in of yours does it.
 - Version 0.1. Played on Windows with Chrome so far. On Mac and Linux the tests pass; nobody has played there yet.
 
 ## Contributing

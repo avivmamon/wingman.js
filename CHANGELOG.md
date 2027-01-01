@@ -8,6 +8,11 @@
 - A second finger or the palm of the hand no longer spoils a line while drawing
 - Drawing with the arrow keys goes on where it was after a text
 - The page is new and has the drawing mode to try on a live game
+- A plug-in for games with more than a dev server: several pages, a server that is built and changed while you play, another computer that writes down what you say
+- A game that brings its player over (`save` and `load`) gets updates that need a new page by themselves, loaded behind the game
+- `wingman helpers`: several agents at once, each in a git worktree of its own
+- A style sheet written in a script changes on the page at once
+- The agent is told when something that changed ran only while the page loaded
 
 ## 0.1.0
 

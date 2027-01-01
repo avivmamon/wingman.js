@@ -12,6 +12,8 @@ wingman.js puts changes into a browser game while it runs. Looking for how to **
 | `src/update.js` | From saved files to an update: what changed, does it go in, what the agent is told |
 | `src/proxy.js`, `src/html.js` | Between Chrome and the game's server: hooks scripts, also those written in the page |
 | `src/game.js`, `src/files.js` | Finds and starts the game, or serves a plain folder |
+| `src/plugin.js` | What a game's own plug-in may do, and how it is loaded |
+| `src/helpers.js` | A git worktree for each of several agents |
 | `src/wingman.js`, `src/board.js`, `src/notes.js` | The server, the list of tasks, the notes |
 | `src/mcp.js`, `src/cli.js`, `src/setup.js`, `src/client.js` | What agents and people call |
 | `page/wingman.js`, `page/inside.js` | What the player sees, and what sits in the game's page |
