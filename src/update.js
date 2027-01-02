@@ -8,7 +8,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms)), clean = url => url.repl
 
 export function makeUpdates(wingman, seats, game, plugin = {}) {
   const { board } = wingman, names = Object.keys(seats);
-  const pages = {}; // seat -> { files: address -> { url, text }, fresh }
+  const pages = {}; // seat -> { path, files: address -> { url, text }, fresh }
+  const maybe = {}; // seat -> path -> the same, for a page that the game itself went to, or opened in a frame of its own: `opened` says which
   let current = names[0], busy = false, next = null, sent = null;
   const on = {}; // seat -> its server, when that is not the one everybody has
   const at = seat => on[seat] ?? game.main ?? game;
@@ -110,11 +111,26 @@ export function makeUpdates(wingman, seats, game, plugin = {}) {
     at,
     /** The files of the newest update are where the server gives them out. */
     sent: async () => { try { await sent } catch { /* said already */ } },
-    /** A page begins to load in this seat. */
-    loaded(seat) { pages[seat] = { files: new Map(), fresh: new Map() }; if (board.update.state !== 'taking') current = seat },
+    /** A page begins to load in a frame of this seat. `own`: the game asks for it, so it is the next page, or a frame inside the one that is there. */
+    framed(seat, path, own) {
+      const page = { path, files: new Map(), fresh: new Map() };
+      if (own && pages[seat] && pages[seat].path !== path) {
+        const all = maybe[seat] ??= new Map();
+        all.delete(path); all.set(path, page);
+        if (all.size > 4) all.delete(all.keys().next().value);
+        return;
+      }
+      pages[seat] = page; maybe[seat] = null;
+      if (board.update.state !== 'taking') current = seat;
+    },
+    /** The page in Wingman's own frame says where it is: what a page has that the game went to begins anew. */
+    opened(seat, path) {
+      const page = maybe[seat]?.get(path);
+      if (page) { pages[seat] = page; maybe[seat] = null }
+    },
     served(seat, url, text, { classic = false, html = false } = {}) {
-      const page = pages[seat], path = (html ? 'page ' : '') + clean(url);
-      if (page && !page.files.has(path)) page.files.set(path, { url, text, classic, html, css: /\.(css|scss|sass|less|styl)$/.test(path) && !/^\s*import /.test(text) });
+      const path = (html ? 'page ' : '') + clean(url);
+      for (const page of [pages[seat], ...maybe[seat]?.values() ?? []]) if (page && !page.files.has(path)) page.files.set(path, { url, text, classic, html, css: /\.(css|scss|sass|less|styl)$/.test(path) && !/^\s*import /.test(text) });
     },
     ready(tasks, restart) { anew ||= restart === true; for (const id of tasks) queued.add(id); mark(tasks, 'checking'); wingman.change(); prepare() },
     /** The player does not want this one: what holds it is not offered any more. */
@@ -160,7 +176,7 @@ export function makeUpdates(wingman, seats, game, plugin = {}) {
         plugin.taken?.(true);
         if (/page|server/.test(next.kind)) current = names.find(n => n !== current);
         else {
-          const page = pages[current];
+          const page = next.page; // the player may have gone to another one meanwhile, which has it already
           for (const [path, text] of next.texts) page.files.get(path).text = text;
           page.fresh = next.fresh;
         }

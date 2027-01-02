@@ -131,6 +131,7 @@ function start() {
     if (!m || m.wingman !== 1 || !seats(PORT).includes(e.origin)) return;
     const frame = [current, coming].find(f => f && e.source === f.contentWindow);
     if (!frame || e.origin !== originOf(frame)) return;
+    if (m.t === 'hello') api('opened', { seat: e.origin, path: String(m.path ?? '') }).catch(() => { });
     if (m.t === 'hello') send(frame, 'full', { on: !!document.fullscreenElement });
     if (m.t === 'full' && frame === current) return void fullScreen(!!m.on);
     const asked = asks.get(m.id);

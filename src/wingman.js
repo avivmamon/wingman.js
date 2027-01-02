@@ -112,6 +112,8 @@ const api = {
     wingman.change();
     return {};
   },
+  /** A page of the game begins in this seat. */
+  opened(b) { const seat = Object.keys(seats).find(s => seats[s] === b.seat); if (seat) updates.opened(seat, String(b.path ?? '')); return {} },
   take: async b => ({ plan: await updates.take(String(b.url ?? '')) }),
   taken(b) { updates.taken(b.ok === true, oneLine(b.error), b); return {} },
   /** What the owner sent for this task. */

@@ -393,6 +393,6 @@
     else if (m.t === 'on') { keysOn(m.keys ?? []); if (relock) mouseBack() }
   });
 
-  post('hello');
+  post('hello', { path: location.pathname });
   until(usable, 180000).then(ok => { if (ok) { loaded = true; window.__wingman.now = 2; post('ready') } });
 })();

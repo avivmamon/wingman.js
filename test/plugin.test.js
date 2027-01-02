@@ -165,6 +165,21 @@ test('what is refused, or was given up, is never said to be in', { timeout: 3000
   assert.deepEqual((await state('ready')).update.tasks, [fourth, fifth]);
 }));
 
+test('a page that the game goes to begins anew, a frame inside it does not', { timeout: 30000 }, () => playing(GAME, async ({ ask, api, home, seats, put, state, load }) => {
+  await ask(home, '/wingman/one'); await load(seats[0]);
+  const { id } = await api('task', { text: 'a new name' }), other = { headers: { 'sec-fetch-dest': 'iframe', 'sec-fetch-site': 'same-origin' } };
+  const ship = async text => { put('main.js', text); await api('ready', { tasks: [id] }); await state('ready'); const { plan } = await api('take', { url: '/a/' }); await api('taken', { ok: true }); return plan.patches.steps.map(s => s.code).join('\n') };
+  const script = () => ask(seats[0], '/a/main.js?v=2', { headers: { 'sec-fetch-dest': 'script', 'sec-fetch-mode': 'cors' } });
+  const one = GAME['main.js'].replace('speed }', 'speed + more() }') + 'function more() { return 1 }\n', two = one.replace('return 1', 'return 2'), three = one.replace('return 1', 'return 3');
+  await ship(one); // `more` came into the running page: there it is changed in another way than in one that was loaded with it
+  await ask(seats[0], '/b/', other); await script();
+  assert.equal((await api('opened', { seat: 'http://' + seats[1], path: '/b/' })).error, undefined);
+  const inside = await ship(two);
+  await ask(seats[0], '/b/', other); await script(); await api('opened', { seat: 'http://' + seats[0], path: '/b/' });
+  const anew = await ship(three);
+  assert.match(inside, /return 2/); assert.match(anew, /return 3/); assert.notEqual(inside.replaceAll('return 2', 'return 3'), anew, 'the new page knows it from its start');
+}));
+
 test('a plug-in is a file of the game, and its server is on this computer', { timeout: 30000 }, async () => {
   await assert.rejects(playing(GAME, () => {}, { plugin: '../else.mjs' }), /is not in/);
   await assert.rejects(playing({ ...GAME, 'wm.mjs': "export default () => ({ start: () => ({ host: '10.0.0.1', port: 80 }) })" }, () => {}), /not on this computer/);

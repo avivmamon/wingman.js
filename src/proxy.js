@@ -20,7 +20,6 @@ export class ErrorOverlay extends HTMLElement {}
 `;
 
 export function makeProxy(game, seatOf, updates, seats, plugin = {}) {
-  const opened = new Map(); // seat -> the page in it; a frame that the game opens in itself is another one
   const made = new Map(); // text as the dev server gave it -> with hooks; reading all of a game anew takes seconds
 
   const kept = new Map(); // address -> an answer that holds for ever, as its server says: the next page that loads gets it from here
@@ -81,7 +80,7 @@ export function makeProxy(game, seatOf, updates, seats, plugin = {}) {
       from.on('end', () => {
         let text = timeless(Buffer.concat(parts).toString('utf8'));
         const plain = text;
-        if (html && req.headers['sec-fetch-dest'] === 'iframe') { if (req.headers['sec-fetch-site'] !== 'same-origin' || !opened.has(seat) || opened.get(seat) === path) { opened.set(seat, path); updates.loaded(seat) } updates.served(seat, req.url, text, { html: true }); text = inject(outside(text, req.url)) }
+        if (html && req.headers['sec-fetch-dest'] === 'iframe') { updates.framed(seat, path, req.headers['sec-fetch-site'] === 'same-origin'); updates.served(seat, req.url, text, { html: true }); text = inject(outside(text, req.url)) }
         if (js || css) updates.served(seat, req.url, text, { classic });
         if (js) text = hooked(path, text, classic);
         const bytes = Buffer.from(text);
