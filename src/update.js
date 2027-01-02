@@ -42,7 +42,8 @@ export function makeUpdates(wingman, seats, game, plugin = {}) {
   async function prepare() {
     if (busy || !queued.size || board.update.state === 'taking') return;
     busy = true;
-    const tasks = [...new Set([...board.update.tasks, ...queued])];
+    // one that did not go in comes along, unless it was given up meanwhile
+    const tasks = [...new Set([...board.update.tasks.filter(id => ['checking', 'ready'].includes(wingman.task(id)?.status)), ...queued])];
     queued.clear();
     try {
       const page = pages[current];
@@ -50,6 +51,12 @@ export function makeUpdates(wingman, seats, game, plugin = {}) {
       forget();
       set({ state: 'building', kind: null, tasks, error: null });
       const t0 = Date.now(), more = await plugin.change?.({ game: board.game }) ?? {};
+      if (more.refuse) {
+        anew = false;
+        for (const id of tasks) { const t = wingman.task(id); if (t) wingman.step(t, { status: 'no', note: oneLine(more.refuse, 300) }) }
+        set({ state: 'none', kind: null, tasks: [] });
+        return wingman.emit(`not put in: tasks ${tasks.join(' ')}: ${oneLine(more.refuse, 400)}. Take it out again, else it is refused with the next one too`);
+      }
       sent = more.sent ?? null;
       sent?.catch?.(() => {}); // whoever needs it hears of it
       // the dev server sees a changed file a moment after it is written

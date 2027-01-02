@@ -39,6 +39,7 @@ export default about => {
     change({ game }) {
       const now = text('server.txt');
       if (now === 'broken') throw new Error('the server does not build');
+      if (now === 'not here') return { refuse: 'the server\\nis not ours' };
       return { server: now !== had && server, reload: existsSync(join(root, 'reload')) && 'a picture is new', sent: new Promise(r => setTimeout(r, 300)) };
     },
     serve: (path, text) => path.endsWith('main.js') ? text + '/* served */' : undefined,
@@ -141,6 +142,27 @@ test('a change in the page, a new server under it, and a page that is loaded ane
   const t = Date.now();
   assert.equal((await go()).update.kind, 'page'); assert.ok(Date.now() - t >= 250);
   assert.match(lines().at(-1), /^update goes in by itself: page, tasks 1\. The page is loaded anew behind the game, because a picture is new$/);
+}));
+
+test('what is refused, or was given up, is never said to be in', { timeout: 30000 }, () => playing(GAME, async ({ ask, api, home, seats, put, state, load, lines, until }) => {
+  await ask(home, '/wingman/one'); await load(seats[0]);
+  const add = async text => (await api('task', { text })).id, of = async id => (await api('board')).tasks.find(t => t.id === id);
+  const first = await add('another server'); put('server.txt', 'not here'); await api('ready', { tasks: [first] });
+  await until('the answer', async () => (await of(first)).status === 'no');
+  assert.equal((await of(first)).note, 'the server is not ours'); assert.deepEqual([(await api('board')).update.state, (await api('board')).update.tasks], ['none', []]);
+  assert.match(lines().at(-1), /^not put in: tasks 1: the server is not ours\./);
+
+  // one that failed and that the agent gave up does not come in with the next
+  const second = await add('a broken one'); put('server.txt', 'broken'); await api('ready', { tasks: [second] }); await state('failed'); await api('task', { id: second, status: 'no' });
+  const third = await add('faster'); put('server.txt', 'one'); put('main.js', GAME['main.js'].replace('speed = 1', 'speed = 2')); await api('ready', { tasks: [third] });
+  assert.deepEqual((await state('ready')).update.tasks, [third]);
+  await api('take', { url: '/a/' }); await api('taken', { ok: true });
+  assert.deepEqual([(await of(first)).status, (await of(second)).status, (await of(third)).status], ['no', 'no', 'in']);
+
+  // one that failed and is tried again with the next one does
+  const fourth = await add('the server'), fifth = await add('slower'); put('server.txt', 'broken'); await api('ready', { tasks: [fourth] }); await state('failed');
+  put('server.txt', 'one'); put('main.js', GAME['main.js']); await api('ready', { tasks: [fifth] });
+  assert.deepEqual((await state('ready')).update.tasks, [fourth, fifth]);
 }));
 
 test('a plug-in is a file of the game, and its server is on this computer', { timeout: 30000 }, async () => {

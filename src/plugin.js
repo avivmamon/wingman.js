@@ -9,8 +9,9 @@
 //                       Wingman asks the server, which has to have the saved files then
 //   serve(path, text)   the last word on a script before it gets its hooks and goes to the page. Its lines have to stay where they
 //                       are; what is compared for an update is the text without it
-//   change({ game })    called for each update, before anything else: { nothing, reload, server, sent }
+//   change({ game })    called for each update, before anything else: { nothing, refuse, reload, server, sent }
 //       nothing: true   none of it matters to the game
+//       refuse: 'why'   it cannot go into this game: its tasks are not done, and say so. What is compared next time still has it
 //       reload: 'why'   the page has to be loaded anew, whatever can be changed while it runs
 //       server()        builds and starts a new server beside the old one, and gives it back. The page goes over to it: through `join` of
 //                       the page (see inside.js) where there is one, else by being loaded anew. The old one is stopped then
